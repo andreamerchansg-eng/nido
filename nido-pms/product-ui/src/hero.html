@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nido PMS — visual de portada</title>
+<link rel="stylesheet" href="nido-ui.css">
+<style>
+html,body{margin:0}
+body{background:transparent}
+.stage{position:relative;overflow:hidden}
+.stage.bg{background:radial-gradient(60% 55% at 50% 38%,#FFFFFF 0%,rgba(255,255,255,0) 70%),linear-gradient(180deg,#F3F6FB 0%,#EBEFF6 100%)}
+.stage.d{width:1600px;height:1000px}
+.stage.m{width:1000px;height:960px}
+.stage .nx-win{position:absolute}
+.d .nx-win{left:200px;top:150px}
+.m .nx-win{left:84px;top:150px;transform:scale(.82);transform-origin:0 0}
+.fl{position:absolute}
+/* check-in summary card, built from the wizard's own parts */
+.ckc{width:356px;padding:18px 18px 16px;border-radius:18px;background:#fff;
+  box-shadow:0 0 0 1px rgba(16,24,40,.06),0 1px 2px rgba(16,24,40,.04),0 16px 32px -12px rgba(16,24,40,.16),0 40px 80px -32px rgba(28,34,96,.24)}
+.ckc .hd{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.ckc .hd b{display:block;font:700 17px/1.2 "Inter Display",Inter,sans-serif;letter-spacing:-.02em}
+.ckc .hd small{display:block;color:#475467;font-size:12.5px;margin-top:3px}
+.ckc .row{display:flex;align-items:center;margin-top:18px}
+.ckc .row .ck-tile{width:36px;height:36px;border-radius:10px}
+.ckc .row .ck-tile .ok{opacity:1;transform:none}
+.ckc .row .ck-tile svg.i{width:16px;height:16px}
+.ckc .row .ln{flex:1;height:1px;background:#DDE1E8}
+.ckc .row .ck-tile.on{color:#fff}.ckc .row .ck-tile.on .fill{opacity:1}
+.ckc .lbls{display:flex;justify-content:space-between;margin-top:8px;font-size:11px;color:#667085}
+.ckc .pr{margin-top:14px;display:flex;justify-content:space-between;font-size:12.5px;color:#344054}
+.ckc .ck-bar{height:6px;margin-top:8px}.ckc .ck-bar i{width:100%}
+.d .f1{left:1236px;top:452px}
+.d .f2{left:112px;top:628px}
+.m .f1{left:620px;top:88px}
+.m .f2{left:40px;top:672px}
+</style></head>
+<body>
+<div class="stage nx" id="stage"></div>
+<script src="nido-ui.js"></script>
+<script>
+const U = NidoUI, q = new URLSearchParams(location.search), v = q.get('v') || 'd', bg = q.get('bg') !== '0';
+const st = document.getElementById('stage'); st.className = 'stage nx ' + v + (bg ? ' bg' : '');
+const tiles = [['users'],['doc'],['bed'],['wallet'],['key']].map((t,i)=>`<span class="ck-tile${i===4?' on':''}"><span class="fill"></span>${U.I(t[0])}<span class="ok">${U.I('check')}</span></span>`).join('<span class="ln"></span>');
+const ckc = `<div class="ckc"><div class="hd"><span><b>Check-in</b><small>Isabella Rossi · 1022 · Hab. 201</small></span><span class="nx-chip g">Completado</span></div>
+  <div class="row">${tiles}</div>
+  <div class="pr"><span>Progreso</span><span class="num">100%</span></div><div class="ck-bar"><i></i></div></div>`;
+st.innerHTML = `<div class="nx-win">${U.shell(U.registros(), 'idcard')}</div>
+  <div class="fl f1">${U.toast('inv', 'Factura electrónica emitida', 'DIAN · desde el folio · $ 609.000')}</div>
+  <div class="fl f2">${ckc}</div>`;
+st.querySelectorAll('.st-p,.st-s').forEach(e => e.remove());
+</script>
+</body></html>
