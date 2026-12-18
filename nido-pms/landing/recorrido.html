@@ -382,29 +382,31 @@ body{font:15px/1.6 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased
 .hint span::after{content:"";position:absolute;left:50%;top:6px;width:3px;height:6px;margin-left:-1.5px;border-radius:2px;background:var(--ds-background-accent-blue-bolder);animation:wheel 1.8s infinite}
 @keyframes wheel{0%{transform:translateY(0);opacity:1}70%{transform:translateY(8px);opacity:0}100%{opacity:0}}
 
-/* scroll experience */
-.sx{position:relative}
-.sx-sticky{position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;padding:20px 0 20px}
-.sx-sticky>.wrap{width:100%}
-.sx-head{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:end;min-height:132px}
-.chs{position:relative;height:100%;min-height:92px}
-.ch{position:absolute;left:0;right:0;bottom:0;opacity:0;transform:translateY(-6px);transition:opacity .18s ease,transform .3s ease;pointer-events:none}
+/* scroll experience — two columns: short step copy on the left, the product on a tinted stage that bleeds to the right edge */
+.sx{position:relative;--edge:calc(max(0px,(100vw - 1360px) / 2) + 40px)}
+.sx-sticky{position:sticky;top:0;height:100vh;height:100svh;padding:28px 0}
+.sx-grid{display:grid;grid-template-columns:minmax(280px,4fr) minmax(0,8fr);gap:clamp(40px,5vw,80px);height:100%;padding:0 var(--edge)}
+.sx-copy{display:flex;flex-direction:column;justify-content:center;min-width:0}
+.chs{display:grid}
+.ch{grid-area:1/1;position:relative;opacity:0;transform:translateY(-6px);transition:opacity .18s ease,transform .3s ease;pointer-events:none}
 .ch.on{opacity:1;transform:none;pointer-events:auto;transition:opacity .45s ease .14s,transform .6s cubic-bezier(.2,.7,.2,1) .14s}
-.ch .n{font:500 13px "Roboto Mono",ui-monospace,monospace;color:var(--ds-text-brand);letter-spacing:.02em}
-.ch h3{font:500 clamp(24px,2.6vw,34px)/1.14 var(--ds-font-family-heading);letter-spacing:-.035em;margin:8px 0 0;max-width:20ch}
-.ds{position:relative;min-height:72px}
-.ds p{position:absolute;left:0;right:0;bottom:0;margin:0;color:var(--ds-text-subtle);font-size:15px;max-width:46ch;opacity:0;transform:translateY(-4px);transition:opacity .18s ease,transform .3s ease;pointer-events:none}
+.ch .n{display:block;font:500 22px/1 var(--ds-font-family-heading);letter-spacing:-.02em;color:var(--ds-text-accent-blue)}
+.ch h3{font:500 clamp(26px,2.3vw,34px)/1.3 var(--ds-font-family-heading);letter-spacing:-.035em;margin:20px 0 0}
+.ch h3 span{background:var(--ds-background-accent-blue-bolder);color:var(--ds-text-inverse);padding:.02em .26em .06em;border-radius:10px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.ds{display:grid;margin-top:20px}
+.ds p{grid-area:1/1;position:relative;margin:0;color:var(--ds-text-subtle);font-size:18px;line-height:1.55;max-width:30ch;opacity:0;transform:translateY(-4px);transition:opacity .18s ease,transform .3s ease;pointer-events:none}
 .ds p.on{opacity:1;transform:none;pointer-events:auto;transition:opacity .45s ease .2s,transform .6s cubic-bezier(.2,.7,.2,1) .2s}
-.ds .cta{display:inline-flex;align-items:center;height:44px;padding:0 22px;border-radius:999px;background:var(--ds-background-brand-bold);color:var(--ds-text-inverse);font-family:var(--ds-font-family-heading);font-weight:600;font-size:14.5px;text-decoration:none;margin-top:14px}
-.nav{display:flex;gap:6px;margin-top:16px}
+.tags{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.tags span{display:inline-flex;align-items:center;height:38px;padding:0 16px;border-radius:var(--ds-radius-full);box-shadow:inset 0 0 0 1px var(--ds-border-input);font:500 14px/1 var(--ds-font-family-heading);color:var(--ds-text-subtle);background:var(--ds-surface)}
+.ds .cta{display:inline-flex;align-items:center;height:46px;padding:0 24px;border-radius:999px;background:var(--ds-background-brand-bold);color:var(--ds-text-inverse);font-family:var(--ds-font-family-heading);font-weight:600;font-size:15px;text-decoration:none;margin-top:22px}
+.nav{display:flex;gap:6px;margin-top:36px}
 .nav button{flex:1;min-width:0;border:0;background:none;padding:0;text-align:left;cursor:pointer;font:500 12.5px Inter,sans-serif;color:var(--ds-text-subtlest);transition:color .3s}
 .nav button i{display:block;height:3px;border-radius:3px;background:var(--ds-background-neutral-hovered);margin-bottom:8px;overflow:hidden}
 .nav button i b{display:block;height:100%;width:0;background:var(--ds-background-accent-blue-bolder);border-radius:inherit}
 .nav button.on{color:var(--ds-text)}
 .nav button:focus-visible{outline:2px solid var(--ds-border-brand);outline-offset:4px;border-radius:4px}
-.stage{position:relative;flex:1;margin-top:18px;border-radius:28px;background:var(--ds-surface-sunken);overflow:hidden;
-  background-image:radial-gradient(circle at 1px 1px,var(--nido-illustration-dot) 1px,transparent 1.2px);background-size:22px 22px}
-.stage::before{content:"";position:absolute;inset:0;background:radial-gradient(70% 60% at 50% 45%,rgba(241,244,249,0) 0%,var(--ds-surface-sunken) 100%);pointer-events:none}
+.stage{position:relative;min-width:0;margin:-28px;background:transparent;overflow:hidden;
+  -webkit-mask:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent),linear-gradient(180deg,transparent,#000 28px,#000 calc(100% - 28px),transparent);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent),linear-gradient(180deg,transparent,#000 28px,#000 calc(100% - 28px),transparent);mask-composite:intersect}
 .cam{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
 .tilt{transform-origin:50% 0;will-change:transform,opacity}
 .layer{position:absolute;inset:0;will-change:opacity,transform}
@@ -417,27 +419,31 @@ body{font:15px/1.6 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased
 .end p{color:var(--ds-text-subtle);margin:0}
 
 @media (min-width:821px) and (max-height:820px){
-  .sx-sticky{padding:14px 0 14px}.sx-head{min-height:100px;gap:32px}.chs{min-height:80px}.ch h3{font-size:26px}.ds{min-height:60px}.ds p{font-size:14px}.nav{margin-top:12px}.stage{margin-top:12px}
+  .sx-sticky{padding:18px 0}.ch .n{font-size:19px}.ch h3{font-size:28px;margin-top:14px}.ds p{font-size:16px}.tags{margin-top:16px}.tags span{height:34px;font-size:13px}
+}
+@media (min-width:821px) and (max-width:1100px){
+  .sx{--edge:32px}.sx-grid{grid-template-columns:minmax(240px,4fr) minmax(0,7fr);gap:32px}.ch h3{font-size:25px}.ds p{font-size:16px}
 }
 @media (max-width:820px){
   .wrap{padding:0 16px}
   .intro{padding:64px 0 24px}
-  .sx-sticky{padding:12px 0 12px}
-  .sx-head{grid-template-columns:1fr;gap:6px;min-height:0}
-  .chs{min-height:60px}
-  .ch h3{font-size:22px}
-  .ds{min-height:60px}
-  .ds p{font-size:13.5px;line-height:1.5}
-  .ds .cta{height:40px;margin-top:8px;font-size:13.5px}
-  .nav{margin-top:10px}
+  .sx-sticky{padding:12px 0}
+  .sx-grid{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);gap:14px;padding:0 16px}
+  .ch .n{font-size:15px}
+  .ch h3{font-size:23px;margin-top:10px}
+  .ds{margin-top:10px}
+  .stage{margin:-10px}
+  .ds p{font-size:14px;line-height:1.45;max-width:none}
+  .tags{display:none}
+  .ds .cta{height:38px;margin-top:8px;font-size:13.5px;padding:0 18px}
+  .ds p:last-child{line-height:1.3}
+  .nav{margin-top:12px}
   .nav button{font-size:11px}
-  .stage{margin-top:12px;border-radius:22px}
 }
 /* embedded in the landing page:the parent drives the progress */
 .embed{background:transparent}
 .embed .intro,.embed .end{display:none}
 .embed .sx{height:100vh!important}
-.embed .wrap{padding:0 4px}
 .embed .sx-sticky{padding-top:8px}
 @media (prefers-reduced-motion:reduce){.ch,.ds p{transition:none}.hint span::after{animation:none}}
 </style>
@@ -452,28 +458,28 @@ body{font:15px/1.6 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased
 
 <section class="sx" id="sx" aria-label="Recorrido por Nido">
   <div class="sx-sticky">
-    <div class="wrap sx-head">
-      <div class="chs" id="chs">
-        <div class="ch"><span class="n">[01] Check-in</span><h3>La huésped llega y sus datos ya están listos</h3></div>
-        <div class="ch"><span class="n">[02] Folio</span><h3>Cada consumo queda en su cuenta</h3></div>
-        <div class="ch"><span class="n">[03] Facturación</span><h3>La factura electrónica sale desde el folio</h3></div>
-        <div class="ch"><span class="n">[04] Registros</span><h3>SIRE y TRA se envían solos</h3></div>
-        <div class="ch"><span class="n">Nido PMS</span><h3>Una estadía completa, en un solo lugar</h3></div>
-      </div>
-      <div>
+    <div class="sx-grid">
+      <div class="sx-copy">
+        <div class="chs" id="chs">
+          <div class="ch"><span class="n">/ 01</span><h3><span>Check-in en un minuto</span></h3></div>
+          <div class="ch"><span class="n">/ 02</span><h3><span>Todo va a su cuenta</span></h3></div>
+          <div class="ch"><span class="n">/ 03</span><h3><span>Factura con un clic</span></h3></div>
+          <div class="ch"><span class="n">/ 04</span><h3><span>SIRE y TRA, solos</span></h3></div>
+          <div class="ch"><span class="n">Nido PMS</span><h3><span>Todo en un solo lugar</span></h3></div>
+        </div>
         <div class="ds" id="ds">
-          <p>La ficha viene de la reserva. Confirmas cada dato con la huésped, firma y le entregas la habitación.</p>
-          <p>Noches, restaurante, minibar y lavandería se suman con su IVA. El pago queda en el mismo folio.</p>
-          <p>Con un clic, Nido emite la factura electrónica ante la DIAN con los datos de la huésped.</p>
-          <p>Cada entrada y salida se reporta a Migración Colombia y MinCIT el mismo día, sin digitar nada.</p>
-          <p>Check-in, cuenta, factura y reportes conectados, sin pasar datos de un sistema a otro.<br><a class="cta" href="#demo">Agenda una demo</a></p>
+          <p>Los datos llegan de la reserva. Confirmas, firma y entregas la llave.<span class="tags"><span>Datos de la reserva</span><span>Firma digital</span></span></p>
+          <p>Noches, restaurante y minibar se suman solos, con su IVA.<span class="tags"><span>Folio en vivo</span><span>Pagos</span></span></p>
+          <p>Sale ante la DIAN desde el mismo folio.<span class="tags"><span>Factura electrónica</span><span>DIAN</span></span></p>
+          <p>Se reportan el mismo día, sin digitar nada.<span class="tags"><span>Migración Colombia</span><span>MinCIT</span></span></p>
+          <p>Check-in, cuenta, factura y reportes, conectados.<br><a class="cta" href="#demo">Agenda una demo</a></p>
         </div>
         <nav class="nav" id="nav" aria-label="Pasos del recorrido">
           <button type="button"><i><b></b></i>Check-in</button><button type="button"><i><b></b></i>Folio</button><button type="button"><i><b></b></i>Factura</button><button type="button"><i><b></b></i>SIRE y TRA</button>
         </nav>
       </div>
+      <div class="stage" id="stage" aria-hidden="true"><div class="cam" id="cam"></div></div>
     </div>
-    <div class="wrap" style="flex:1;display:flex;width:100%"><div class="stage" id="stage" aria-hidden="true"><div class="cam" id="cam"></div></div></div>
   </div>
 </section>
 
