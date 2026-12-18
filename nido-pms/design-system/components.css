@@ -1,0 +1,122 @@
+/* =============================================================================
+   Nido components
+   Patterns from the Atlassian Design System (button, lozenge, tabs, text field,
+   checkbox, section message, flag, modal dialog, progress tracker, tooltip), styled
+   with Nido tokens only (tokens.css). Class names stay short; each block notes the
+   ADS component it follows and its rules.
+   ========================================================================== */
+
+/* Focus: one visible ring for every interactive element (ADS: color.border.focused) */
+:focus-visible { outline: 2px solid var(--ds-border-focused); outline-offset: 2px; border-radius: var(--ds-radius-small); }
+
+/* ---- Button (ADS Button) ----------------------------------------------------
+   Appearances: .pri (primary — one per area), .out (default), .sub (subtle), .lnk (link).
+   Size: default 48px, .sm compact 40px. Shape: pill (Nido). Labels are verbs, sentence case. */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--ds-space-100);
+  height: 48px; padding: 0 var(--ds-space-300); border: 0; border-radius: var(--ds-radius-full);
+  font: 600 15px/1 var(--ds-font-family-heading); letter-spacing: -.005em; white-space: nowrap; text-decoration: none;
+  cursor: pointer; transition: background var(--ds-motion-duration-short), box-shadow var(--ds-motion-duration-short), color var(--ds-motion-duration-short), transform .1s;
+}
+.btn:active { transform: translateY(1px); }
+.btn.sm { height: 40px; padding: 0 var(--ds-space-200); font-size: 13px; }
+.btn.pri { background: var(--ds-background-brand-bold); color: var(--ds-text-inverse); box-shadow: 0 1px 2px rgba(15, 23, 42, .16), inset 0 1px 0 rgba(255, 255, 255, .16); }
+.btn.pri:hover { background: var(--ds-background-brand-bold-hovered); box-shadow: 0 6px 18px -6px rgba(69, 112, 224, .55); }
+.btn.pri:active { background: var(--ds-background-brand-bold-pressed); }
+.btn.out { background: var(--ds-surface); color: var(--ds-text); box-shadow: inset 0 0 0 1px var(--ds-border); }
+.btn.out:hover { color: var(--ds-text-brand); box-shadow: inset 0 0 0 1px var(--ds-border-brand-subtle); }
+.btn.sub { background: var(--ds-background-neutral-subtle); color: var(--ds-text-subtle); }
+.btn.sub:hover { background: var(--ds-background-neutral-subtle-hovered); color: var(--ds-text); }
+.btn.lnk { height: auto; padding: 0; background: none; color: var(--ds-link); border-radius: 0; }
+.btn.lnk:hover { text-decoration: underline; text-underline-offset: 3px; }
+.btn[aria-disabled="true"] { opacity: var(--ds-opacity-disabled); cursor: not-allowed; }
+.btn-icon { display: inline-grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: var(--ds-radius-medium); background: var(--ds-background-neutral-subtle); color: var(--ds-icon-subtle); cursor: pointer; transition: background var(--ds-motion-duration-short), color var(--ds-motion-duration-short); }
+.btn-icon:hover { background: var(--ds-background-neutral-subtle-hovered); color: var(--ds-icon); }
+
+/* ---- Lozenge (ADS Lozenge) ---------------------------------------------------
+   Status labels: non-interactive, sentence case, short. Semantic color only when it means something.
+   .chip is the historical name on this site and maps to the default (brand-subtle) lozenge. */
+.lozenge, .chip {
+  display: inline-flex; align-items: center; gap: var(--ds-space-050); max-width: 200px;
+  padding: var(--ds-space-025) var(--ds-space-100); border-radius: var(--ds-radius-full);
+  font: 500 11px/1.35 var(--ds-font-family-body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  background: var(--ds-background-brand-subtlest); color: var(--ds-text-accent-blue-bolder);
+}
+.lozenge.success { background: var(--ds-background-success); color: var(--ds-text-success); }
+.lozenge.inprogress, .chip.st { background: var(--ds-background-accent-blue-subtler); color: var(--ds-text-accent-blue-bolder); }
+.lozenge.moved, .chip.warm { background: var(--ds-background-warning); color: var(--ds-text-warning); }
+.lozenge.removed { background: var(--ds-background-danger); color: var(--ds-text-danger); }
+.lozenge.default, .chip.gray { background: var(--ds-background-neutral); color: var(--ds-text-subtle); }
+.lozenge.bold, .chip.solid { background: var(--ds-background-brand-bold); color: var(--ds-text-inverse); }
+
+/* ---- Section label (Nido) — small pill above section titles ---- */
+.eb {
+  display: inline-flex; align-items: center; gap: var(--ds-space-100); height: 32px; padding: 0 var(--ds-space-150) 0 var(--ds-space-075);
+  border-radius: var(--ds-radius-full); background: var(--ds-surface); box-shadow: 0 0 0 1px var(--ds-border), 0 2px 6px -2px rgba(15, 23, 42, .08);
+  font: 500 12px/1 var(--ds-font-family-heading); color: var(--ds-text-subtle);
+}
+.eb i { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--ds-background-brand-subtlest); color: var(--ds-icon-brand); }
+.eb svg { width: 12px; height: 12px; }
+
+/* ---- Tabs (ADS Tabs) — role="tablist" / role="tab" + aria-selected; arrow keys move between tabs ---- */
+.ds-tabs { display: flex; gap: var(--ds-space-300); box-shadow: inset 0 -1px 0 var(--ds-border); }
+.ds-tab { position: relative; padding: var(--ds-space-100) 0 var(--ds-space-150); border: 0; background: none; font: 500 14px/1.3 var(--ds-font-family-body); color: var(--ds-text-subtle); cursor: pointer; }
+.ds-tab:hover { color: var(--ds-text); }
+.ds-tab[aria-selected="true"] { color: var(--ds-text-brand); }
+.ds-tab[aria-selected="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; border-radius: 2px; background: var(--ds-border-selected); }
+
+/* ---- Text field + checkbox (ADS Textfield, Checkbox) ---- */
+.ds-field { display: flex; flex-direction: column; gap: var(--ds-space-075); }
+.ds-label { font: 600 13px/1.4 var(--ds-font-family-body); color: var(--ds-text-subtle); }
+.ds-input {
+  height: 44px; padding: 0 var(--ds-space-150); border: 0; border-radius: var(--ds-radius-medium); outline: 0;
+  background: var(--ds-background-input); box-shadow: inset 0 0 0 1px var(--ds-border-input); font: var(--ds-font-body); color: var(--ds-text);
+  transition: box-shadow var(--ds-motion-duration-short), background var(--ds-motion-duration-short);
+}
+.ds-input:hover { background: var(--ds-background-input-hovered); }
+.ds-input:focus { box-shadow: inset 0 0 0 2px var(--ds-border-focused); background: var(--ds-background-input); }
+.ds-input[aria-invalid="true"] { box-shadow: inset 0 0 0 2px var(--ds-border-danger); }
+.ds-helper { font: var(--ds-font-body-small); color: var(--ds-text-subtlest); }
+.ds-error { font: var(--ds-font-body-small); color: var(--ds-text-danger); }
+.ds-checkbox { appearance: none; width: 16px; height: 16px; margin: 0; border-radius: var(--ds-radius-xsmall); box-shadow: inset 0 0 0 1.5px var(--ds-border-bold); background: var(--ds-background-input); display: inline-grid; place-items: center; cursor: pointer; transition: background var(--ds-motion-duration-short); }
+.ds-checkbox:checked { background: var(--ds-background-brand-bold); box-shadow: none; }
+.ds-checkbox:checked::after { content: ""; width: 4px; height: 8px; margin-top: -2px; border: solid var(--ds-icon-inverse); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+
+/* ---- Section message (ADS Section message) — inline, persistent context ---- */
+.ds-section-message { display: flex; gap: var(--ds-space-150); padding: var(--ds-space-200); border-radius: var(--ds-radius-large); background: var(--ds-background-information); color: var(--ds-text); font: var(--ds-font-body-small); }
+.ds-section-message.warning { background: var(--ds-background-warning); }
+.ds-section-message.success { background: var(--ds-background-success); }
+.ds-section-message.danger { background: var(--ds-background-danger); }
+.ds-section-message b { display: block; font: var(--ds-font-heading-xsmall); margin-bottom: var(--ds-space-025); }
+
+/* ---- Flag (ADS Flag) — confirmations that need little interaction; success ones expire ---- */
+.ds-flag { display: flex; align-items: flex-start; gap: var(--ds-space-150); width: 320px; padding: var(--ds-space-150) var(--ds-space-200); border-radius: var(--ds-radius-large); background: var(--ds-surface-overlay); box-shadow: var(--ds-shadow-overlay); }
+.ds-flag .ic { display: grid; place-items: center; width: 32px; height: 32px; flex: none; border-radius: var(--ds-radius-medium); background: var(--ds-background-success); color: var(--ds-icon-success); }
+.ds-flag b { display: block; font: var(--ds-font-heading-xsmall); color: var(--ds-text); }
+.ds-flag p { margin: 0; font: var(--ds-font-body-small); color: var(--ds-text-subtle); }
+
+/* ---- Modal dialog (ADS Modal) ------------------------------------------------
+   Blanket + overlay surface. Header: h1 title + close button. Footer: actions on the right,
+   primary rightmost and named after the title. Esc, close button and blanket dismiss;
+   focus returns to the trigger. */
+.ds-blanket { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: var(--ds-space-300); background: var(--ds-blanket); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.ds-modal { position: relative; display: flex; flex-direction: column; width: min(600px, 100%); max-height: 100%; border-radius: var(--ds-radius-xlarge); background: var(--ds-surface-overlay); box-shadow: var(--ds-shadow-overlay); overflow: hidden; }
+.ds-modal-header { display: flex; align-items: center; gap: var(--ds-space-150); padding: var(--ds-space-300) var(--ds-space-300) 0; }
+.ds-modal-title { margin: 0; font: var(--ds-font-heading-medium); letter-spacing: var(--ds-letter-spacing-heading); color: var(--ds-text); }
+.ds-modal-body { flex: 1; overflow-y: auto; padding: var(--ds-space-300); }
+.ds-modal-footer { display: flex; align-items: center; justify-content: flex-end; gap: var(--ds-space-100); padding: var(--ds-space-200) var(--ds-space-300) var(--ds-space-300); }
+
+/* ---- Progress tracker (ADS Progress tracker) — steps in a linear flow ---- */
+.ds-progress { display: flex; gap: var(--ds-space-050); }
+.ds-progress i { flex: 1; height: 4px; border-radius: var(--ds-radius-full); background: var(--ds-background-neutral); }
+.ds-progress i.done, .ds-progress i.current { background: var(--ds-background-accent-blue-bolder); }
+
+/* ---- Tooltip (ADS Tooltip) ---- */
+.ds-tooltip { position: absolute; z-index: 20; padding: var(--ds-space-050) var(--ds-space-100); border-radius: var(--ds-radius-small); background: var(--ds-background-neutral-bold); color: var(--ds-text-inverse); font: 500 12px/1.3 var(--ds-font-family-body); white-space: nowrap; pointer-events: none; }
+
+/* ---- Card surfaces (ADS elevation) ---- */
+.ds-card { background: var(--ds-surface-raised); border-radius: var(--ds-radius-xlarge); box-shadow: var(--ds-shadow-raised); }
+.ds-card.flat { box-shadow: 0 0 0 1px var(--ds-border); }
+.ds-well { background: var(--ds-surface-sunken); border-radius: var(--ds-radius-xxlarge); }
+
+@media (prefers-reduced-motion: reduce) { .btn, .ds-input, .ds-checkbox { transition: none; } }
