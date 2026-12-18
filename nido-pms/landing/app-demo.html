@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nido PMS — demo interactiva</title>
+<meta name="claude:search" content="Demo interactiva de Nido PMS para la portada de la landing: ventana de la app con Registros SIRE y TRA, Folio y Check-in, con pestañas, menú y botones que funcionan. Pantallas reconstruidas de la app real con datos de ejemplo.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* =============================================================================
+   Nido design tokens
+   Structure follows the Atlassian Design System (atlassian.design/foundations/tokens):
+   foundation › property › modifier, written as CSS variables with the --ds- prefix
+   (color.text.subtle → --ds-text-subtle, elevation.surface.raised → --ds-surface-raised).
+   Values are Nido's own: periwinkle brand from the hero, slate neutrals, Plus Jakarta
+   Sans + Inter, rounder shapes. Components use semantic tokens only, never raw hex.
+   ========================================================================== */
+
+/* ---- 1. Primitives (raw palette — only referenced by the semantic layer below) ---- */
+:root {
+  --nido-blue-50: #EFF4FE;  --nido-blue-100: #D7E2FC; --nido-blue-200: #B4C8F8; --nido-blue-300: #8EACF5;
+  --nido-blue-400: #5B87F1; /* brand, from the hero */
+  --nido-blue-500: #4570E0; --nido-blue-600: #3B64D0; --nido-blue-700: #3358BD; --nido-blue-800: #2D4FB8; --nido-blue-900: #23397A;
+  --nido-neutral-0: #FFFFFF;  --nido-neutral-50: #F7F9FC; --nido-neutral-100: #F5F7FB; --nido-neutral-150: #F3F5FA;
+  --nido-neutral-200: #EDF0F6; --nido-neutral-250: #E5E9F2; --nido-neutral-300: #E2E7F0; --nido-neutral-400: #D8DEE9;
+  --nido-neutral-500: #A3AEC4; --nido-neutral-600: #A0A8BA; --nido-neutral-700: #5B6478; --nido-neutral-900: #0F172A;
+  --nido-green-50: #EAF8F1; --nido-green-700: #12805C;
+  --nido-amber-50: #FFF1D9; --nido-amber-700: #8A5A00;
+  --nido-red-50: #FDE8EC;   --nido-red-700: #B42318;
+  --nido-indigo-50: #EEF0FD; --nido-indigo-500: #5563E6; --nido-indigo-600: #4350D1; /* Nido app (product UI) */
+}
+
+/* ---- 2. Semantic tokens ---- */
+:root {
+  /* color.text */
+  --ds-text: var(--nido-neutral-900);
+  --ds-text-subtle: var(--nido-neutral-700);
+  --ds-text-subtlest: var(--nido-neutral-600);
+  --ds-text-inverse: var(--nido-neutral-0);
+  --ds-text-disabled: var(--nido-neutral-500);
+  --ds-text-brand: var(--nido-blue-600);            /* small brand text, 5.4:1 on white */
+  --ds-text-selected: var(--nido-blue-600);
+  --ds-text-accent-blue: var(--nido-blue-400);      /* display highlights ≥ 24px and big metrics only */
+  --ds-text-accent-blue-bolder: var(--nido-blue-900);
+  --ds-text-success: var(--nido-green-700);
+  --ds-text-warning: var(--nido-amber-700);
+  --ds-text-danger: var(--nido-red-700);
+  --ds-text-information: var(--nido-blue-600);
+  /* color.link */
+  --ds-link: var(--nido-blue-600);
+  --ds-link-pressed: var(--nido-blue-700);
+  /* color.icon */
+  --ds-icon: var(--nido-neutral-900);
+  --ds-icon-subtle: var(--nido-neutral-700);
+  --ds-icon-subtlest: var(--nido-neutral-600);
+  --ds-icon-brand: var(--nido-blue-400);
+  --ds-icon-inverse: var(--nido-neutral-0);
+  --ds-icon-success: var(--nido-green-700);
+  --ds-icon-warning: var(--nido-amber-700);
+  --ds-icon-danger: var(--nido-red-700);
+  /* color.border */
+  --ds-border: var(--nido-neutral-250);
+  --ds-border-bold: var(--nido-neutral-500);
+  --ds-border-input: var(--nido-neutral-300);
+  --ds-border-focused: var(--nido-blue-400);
+  --ds-border-selected: var(--nido-blue-400);
+  --ds-border-brand: var(--nido-blue-400);
+  --ds-border-brand-subtle: var(--nido-blue-200);   /* Nido addition: hover outline on neutral controls */
+  --ds-border-success: var(--nido-green-700);
+  --ds-border-danger: var(--nido-red-700);
+  /* color.background */
+  --ds-background-neutral: var(--nido-neutral-200);
+  --ds-background-neutral-hovered: var(--nido-neutral-300);
+  --ds-background-neutral-subtle: transparent;
+  --ds-background-neutral-subtle-hovered: var(--nido-neutral-100);
+  --ds-background-neutral-subtle-pressed: var(--nido-neutral-200);
+  --ds-background-neutral-bold: var(--nido-neutral-900);
+  --ds-background-brand-subtlest: var(--nido-blue-50);
+  --ds-background-brand-subtlest-hovered: var(--nido-blue-100);
+  --ds-background-brand-bold: var(--nido-blue-500);         /* primary buttons: white text 4.5:1 */
+  --ds-background-brand-bold-hovered: var(--nido-blue-600);
+  --ds-background-brand-bold-pressed: var(--nido-blue-700);
+  --ds-background-accent-blue-subtler: var(--nido-blue-100);
+  --ds-background-accent-blue-bolder: var(--nido-blue-400);  /* decorative fills: icon tiles, progress, dots */
+  --ds-background-selected: var(--nido-blue-50);
+  --ds-background-selected-hovered: var(--nido-blue-100);
+  --ds-background-success: var(--nido-green-50);
+  --ds-background-warning: var(--nido-amber-50);
+  --ds-background-danger: var(--nido-red-50);
+  --ds-background-information: var(--nido-blue-50);
+  --ds-background-input: var(--nido-neutral-0);
+  --ds-background-input-hovered: var(--nido-neutral-50);
+  --ds-background-disabled: var(--nido-neutral-200);
+  --ds-blanket: rgba(15, 23, 42, .42);
+  /* elevation */
+  --ds-surface: var(--nido-neutral-0);
+  --ds-surface-hovered: var(--nido-neutral-50);
+  --ds-surface-sunken: var(--nido-neutral-100);
+  --ds-surface-raised: var(--nido-neutral-0);
+  --ds-surface-raised-hovered: var(--nido-neutral-50);
+  --ds-surface-overlay: var(--nido-neutral-0);
+  --ds-shadow-raised: 0 1px 2px rgba(15, 23, 42, .04), 0 8px 24px -12px rgba(15, 23, 42, .14);
+  --ds-shadow-overlay: 0 1px 2px rgba(15, 23, 42, .05), 0 14px 32px -14px rgba(15, 23, 42, .18), 0 32px 64px -28px rgba(15, 23, 42, .22);
+  --ds-shadow-focus: 0 0 0 2px var(--ds-surface), 0 0 0 4px var(--ds-border-focused);
+  /* opacity */
+  --ds-opacity-disabled: .4;
+  --ds-opacity-loading: .2;
+
+  /* space (ADS scale, 8px base) */
+  --ds-space-0: 0; --ds-space-025: 2px; --ds-space-050: 4px; --ds-space-075: 6px; --ds-space-100: 8px;
+  --ds-space-150: 12px; --ds-space-200: 16px; --ds-space-250: 20px; --ds-space-300: 24px; --ds-space-400: 32px;
+  --ds-space-500: 40px; --ds-space-600: 48px; --ds-space-800: 64px; --ds-space-1000: 80px;
+  /* Nido layout tokens (page level, beyond the ADS scale) */
+  --nido-layout-gutter: var(--ds-space-500);
+  --nido-layout-section: 120px;
+  --nido-layout-max: 1280px;
+
+  /* radius (ADS roles, Nido values — softer than Atlassian's) */
+  --ds-radius-xsmall: 4px;   /* checkboxes, kbd, tiny badges */
+  --ds-radius-small: 8px;    /* lozenges in tables, tooltips, number chips */
+  --ds-radius-medium: 12px;  /* inputs, nav items, icon tiles */
+  --ds-radius-large: 16px;   /* cards, dropdowns, flags, section messages */
+  --ds-radius-xlarge: 20px;  /* feature cards, plan cards, modals */
+  --ds-radius-xxlarge: 32px; /* page panels and hero containers */
+  --ds-radius-full: 999px;   /* buttons, lozenges, avatars, pills */
+
+  /* typography */
+  --ds-font-family-heading: "Plus Jakarta Sans", Inter, system-ui, sans-serif;
+  --ds-font-family-body: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ds-font-family-code: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --ds-font-heading-xxlarge: 500 54px/1.08 var(--ds-font-family-heading);  /* hero, marketing */
+  --ds-font-heading-xlarge: 500 40px/1.14 var(--ds-font-family-heading);   /* section titles */
+  --ds-font-heading-large: 500 28px/1.25 var(--ds-font-family-heading);    /* modal questions, sub-sections */
+  --ds-font-heading-medium: 500 22px/1.3 var(--ds-font-family-heading);    /* modal titles, large cards */
+  --ds-font-heading-small: 500 17px/1.4 var(--ds-font-family-heading);     /* card titles */
+  --ds-font-heading-xsmall: 600 15px/1.4 var(--ds-font-family-heading);    /* flags, list titles */
+  --ds-font-heading-xxsmall: 600 13px/1.4 var(--ds-font-family-heading);   /* group labels */
+  --ds-font-body-large: 400 17px/1.6 var(--ds-font-family-body);
+  --ds-font-body: 400 15px/1.6 var(--ds-font-family-body);
+  --ds-font-body-small: 400 13px/1.5 var(--ds-font-family-body);
+  --ds-font-metric-large: 500 56px/1 var(--ds-font-family-heading);
+  --ds-font-metric-medium: 500 38px/1.1 var(--ds-font-family-heading);
+  --ds-font-code: 500 13px/1 var(--ds-font-family-code);
+  --ds-letter-spacing-display: -.035em;
+  --ds-letter-spacing-heading: -.02em;
+
+  /* motion */
+  --ds-motion-ease: cubic-bezier(.65, 0, .35, 1);
+  --ds-motion-ease-out: cubic-bezier(.2, .7, .2, 1);
+  --ds-motion-duration-short: .15s;
+  --ds-motion-duration-medium: .3s;
+  --ds-motion-duration-long: .6s;
+}
+
+/* ---- 3. Product scope: screens of the Nido app keep the app's own brand (indigo) ---- */
+.nx, [data-ds-scope="product"] {
+  --ds-text-brand: var(--nido-indigo-500);
+  --ds-icon-brand: var(--nido-indigo-500);
+  --ds-border-brand: var(--nido-indigo-500);
+  --ds-background-brand-bold: var(--nido-indigo-500);
+  --ds-background-brand-bold-hovered: var(--nido-indigo-600);
+  --ds-background-selected: var(--nido-indigo-50);
+  --ds-text-selected: var(--nido-indigo-500);
+  --ds-text: #0B0F19;
+  --ds-text-subtle: #475467;
+  --ds-text-subtlest: #667085;
+  --ds-border: #ECEDF1;
+  --ds-border-input: #E2E4E9;
+  --ds-surface-sunken: #FAFAFB;
+  --ds-surface: #FFFFFF;
+  --ds-surface-raised: #FFFFFF;
+  --ds-background-neutral: #F4F5F7;
+  --ds-background-neutral-hovered: #EEF0F3;
+  --ds-border-bold: #D0D5DD;
+  --ds-icon-subtle: #98A2B3;
+  --ds-text-warning: #B54708;
+  --ds-background-warning: #FFF6E5;
+  --ds-border-success: #9ED9BE;
+  --ds-background-brand-bold-pressed: #3D4BC9;
+  --ds-background-selected-subtle: #F7F8FE;  /* selected table row */
+  /* Nido extensions (no ADS equivalent) */
+  --nido-text-emphasis: #344054;         /* between text and text.subtle: table values, labels */
+  --nido-border-hairline: rgba(16, 24, 40, .08);
+  --nido-shadow-window: 0 0 0 1px rgba(16, 24, 40, .07), 0 1px 2px rgba(16, 24, 40, .04), 0 24px 48px -20px rgba(15, 23, 42, .18), 0 60px 120px -40px rgba(15, 23, 42, .22);
+  --nido-step: var(--nido-blue-400);     /* check-in progress keeps the marketing blue */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --ds-motion-duration-short: 0s; --ds-motion-duration-medium: 0s; --ds-motion-duration-long: 0s; }
+}
+
+/* ---- 4. Nido surface treatments (brand-specific, built from tokens) ---- */
+:root {
+  --nido-surface-gradient: linear-gradient(180deg, var(--nido-neutral-50) 0%, #EEF2F9 100%);
+  --nido-illustration-line: var(--nido-neutral-500);
+  --nido-illustration-dot: var(--nido-neutral-400);
+}
+
+/* Nido app UI — rebuilt from the real Nido screens (Registros, Folio, Check-in).
+   Product colors stay as in the app:indigo var(--ds-border-brand) for actions, green for real states. */
+.nx{font-family:Inter,"SF Pro Text",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ds-text);font-size:13px;line-height:1.45;
+  -webkit-font-smoothing:antialiased;font-feature-settings:"cv11","ss01";letter-spacing:-.003em}
+.nx *{box-sizing:border-box}
+.nx svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.nx b{font-weight:600}
+.nx .num{font-variant-numeric:tabular-nums}
+
+/* window */
+.nx-win{position:relative;width:1200px;height:760px;border-radius:18px;background:var(--ds-surface-sunken);overflow:hidden;
+  box-shadow:var(--nido-shadow-window)}
+.nx-shell{position:absolute;inset:0}
+.nx-rail{position:absolute;left:0;top:0;bottom:0;width:64px;background:var(--ds-surface);border-right:1px solid var(--ds-border);display:flex;flex-direction:column;align-items:center}
+.nx-logo{height:52px;width:64px;display:grid;place-items:center;border-bottom:1px solid var(--ds-border)}
+.nx-logo span{width:26px;height:26px;border-radius:8px;background:var(--ds-background-brand-bold);display:grid;place-items:center;color:var(--ds-text-inverse);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+.nx-logo svg{width:16px;height:12px}
+.nx-rail .grp{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 0;width:100%;position:relative}
+.nx-rail .grp+.grp{border-top:1px solid var(--ds-border);width:48px}
+.nx-rail .ri{width:40px;height:32px;border-radius:9px;display:grid;place-items:center;color:var(--ds-text-subtle)}
+.nx-rail .ri svg.i{width:17px;height:17px}
+.nx-rail .ri.on{background:var(--ds-background-selected);color:var(--ds-text-brand)}
+.nx-rail .ind{position:absolute;left:-12px;width:3px;height:20px;border-radius:0 3px 3px 0;background:var(--ds-background-brand-bold);transition:none}
+.nx-collapse{position:absolute;left:52px;top:62px;width:24px;height:24px;border-radius:50%;background:var(--ds-surface);box-shadow:0 0 0 1px var(--ds-border),0 1px 2px rgba(16,24,40,.06);display:grid;place-items:center;color:var(--nido-text-emphasis);z-index:2}
+.nx-collapse svg.i{width:12px;height:12px;stroke-width:2}
+.nx-top{position:absolute;left:64px;right:0;top:0;height:52px;background:var(--ds-surface);border-bottom:1px solid var(--ds-border);display:flex;align-items:center;justify-content:flex-end;gap:14px;padding:0 22px 0 0}
+.nx-search{width:216px;height:34px;border-radius:10px;box-shadow:inset 0 0 0 1px var(--ds-border-input);display:flex;align-items:center;gap:8px;padding:0 6px 0 11px;color:var(--ds-text-subtlest);font-size:13px}
+.nx-search .k{margin-left:auto;display:flex;gap:3px}
+.nx-search kbd,.nx kbd{font:500 10px Inter,sans-serif;min-width:18px;height:18px;padding:0 4px;border-radius:5px;display:grid;place-items:center;color:var(--ds-text-subtlest);background:var(--ds-surface-sunken);box-shadow:inset 0 0 0 1px var(--ds-border-input)}
+.nx-online{height:28px;padding:0 10px 0 8px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--ds-border-input);display:flex;align-items:center;gap:6px;color:var(--ds-text-success);font-weight:600;font-size:12px}
+.nx-online svg.i{width:15px;height:15px}
+.nx-top .ic{color:var(--nido-text-emphasis);display:grid;place-items:center}
+.nx-top .prop{color:var(--ds-text-subtle);font-size:12.5px}
+.nx-top .out{display:flex;align-items:center;gap:8px;font-weight:600;font-size:13px}
+.nx-main{position:absolute;left:64px;top:52px;right:0;bottom:0;overflow:hidden}
+.nx-screen{position:absolute;inset:0;padding:30px 44px 0}
+
+/* shared atoms */
+.nx h1{font:600 26px/1.15 "Inter Display",Inter,sans-serif;letter-spacing:-.025em;margin:0}
+.nx .lead{color:var(--ds-text-subtle);font-size:13.5px;margin-top:6px}
+.nx-btn{height:34px;padding:0 15px;border-radius:999px;display:inline-flex;align-items:center;gap:7px;font-weight:600;font-size:13px;white-space:nowrap;background:var(--ds-surface);box-shadow:inset 0 0 0 1px var(--ds-border-input);color:var(--ds-text)}
+.nx-btn.pri{background:var(--ds-background-brand-bold);color:var(--ds-text-inverse);box-shadow:0 1px 2px rgba(53,64,174,.3),inset 0 1px 0 rgba(255,255,255,.14)}
+.nx-btn svg.i{width:15px;height:15px}
+.nx-chip{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.nx-chip.g{background:var(--ds-background-success);color:var(--ds-text-success)}
+.nx-chip.b{background:var(--ds-background-selected);color:var(--ds-background-brand-bold-pressed)}
+.nx-chip.a{background:var(--ds-background-warning);color:var(--ds-text-warning)}
+.nx-card{background:var(--ds-surface);border-radius:16px;box-shadow:0 0 0 1px var(--ds-border),0 1px 2px rgba(16,24,40,.03)}
+
+/* Registros */
+.rg-head{display:flex;justify-content:space-between;align-items:flex-start;gap:24px}
+.rg-head .acts{display:flex;gap:8px;margin-top:2px}
+.rg-day{display:flex;align-items:center;gap:8px;margin-top:18px;color:var(--ds-text-subtle);font-size:12.5px}
+.rg-note{margin-top:12px;padding:11px 14px;font-size:12.5px;color:var(--nido-text-emphasis);border-radius:14px;background:var(--ds-surface);box-shadow:0 0 0 1px var(--ds-border)}
+.rg-tabs{display:inline-flex;gap:2px;padding:4px;border-radius:999px;background:var(--ds-background-neutral-hovered);margin-top:16px}
+.rg-tabs span{height:30px;padding:0 13px;border-radius:999px;display:flex;align-items:center;font-weight:500;color:var(--ds-text-subtle);font-size:13px;white-space:nowrap}
+.rg-tabs span.on{background:var(--ds-surface);color:var(--ds-text);font-weight:600;box-shadow:0 1px 2px rgba(16,24,40,.08),0 0 0 1px rgba(16,24,40,.04)}
+.rg-table{margin-top:14px;overflow:hidden}
+.rg-tr{display:grid;grid-template-columns:44px 236px 1fr 290px;align-items:center;min-height:62px;padding:0 8px;border-top:1px solid var(--ds-border)}
+.rg-tr.h{min-height:42px;border-top:0;color:var(--nido-text-emphasis);font-weight:600;font-size:13px}
+.rg-cb{width:15px;height:15px;border-radius:4px;box-shadow:inset 0 0 0 1.3px var(--ds-border-bold);justify-self:center}
+.rg-tr .a{font-weight:600;font-size:13.5px}
+.rg-tr small{display:block;white-space:nowrap;color:var(--ds-text-subtlest);font-size:12px;line-height:17px}
+.rg-st{position:relative;height:22px}
+.rg-st .nx-chip{position:absolute;left:0;top:0}
+
+/* Folio */
+.fo-head{display:flex;justify-content:space-between;align-items:flex-end}
+.nx-screen.fo{display:flex;flex-direction:column}
+.fo-card{margin-top:18px;padding:14px 16px 0;flex:1;min-height:0;display:flex;flex-direction:column;border-bottom-left-radius:0;border-bottom-right-radius:0}
+.fo-clip{flex:1;min-height:0;overflow:hidden;margin-top:6px}
+.fo-sum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.fo-sum div{background:var(--ds-surface-sunken);border-radius:10px;padding:9px 12px}
+.fo-sum small{display:block;color:var(--ds-text-subtlest);font-size:11.5px}
+.fo-sum b{display:block;font-weight:500;font-size:15px;margin-top:1px}
+.fo-acts{display:flex;gap:8px;margin-top:14px}
+.fo-acts .sp{flex:1}
+.fo-list{position:relative}
+.fo-li{display:flex;justify-content:space-between;align-items:flex-start;padding:11px 2px 10px;border-top:1px solid var(--ds-border)}
+.fo-li:first-child{border-top:0}
+.fo-li .t{font-size:13.5px;text-decoration:underline dotted var(--ds-icon-subtle);text-underline-offset:4px;text-decoration-thickness:1px}
+.fo-li small{display:block;color:var(--ds-text-subtlest);font-size:12px;margin-top:2px}
+.fo-li .m{font-size:13.5px}
+.fo-li.pay .m{color:var(--ds-text-success)}
+.fo-li .nx-chip{margin-top:6px;height:21px;font-size:11.5px}
+
+/* Check-in wizard (full window) */
+.ck{position:absolute;inset:0;background:var(--ds-surface);display:grid;grid-template-columns:300px 1fr}
+.ck-side{background:var(--ds-surface-sunken);border-right:1px solid var(--ds-border);padding:40px 34px 28px;position:relative}
+.ck-side h2{font:700 30px/1.1 "Inter Display",Inter,sans-serif;letter-spacing:-.03em;margin:0}
+.ck-side .who{color:var(--ds-text-subtle);font-size:14.5px;margin-top:10px}
+.ck-steps{margin-top:34px;position:relative}
+.ck-st{display:flex;align-items:center;gap:14px;height:44px;position:relative}
+.ck-st+.ck-st{margin-top:26px}
+.ck-st+.ck-st::before{content:"";position:absolute;left:19.5px;top:-26px;height:26px;width:1px;background:var(--ds-border-input)}
+.ck-tile{width:40px;height:40px;border-radius:11px;background:var(--ds-surface);box-shadow:0 0 0 1px rgba(16,24,40,.05),0 2px 6px -2px rgba(16,24,40,.08);display:grid;place-items:center;color:var(--nido-text-emphasis);position:relative;flex:none}
+.ck-tile .fill{position:absolute;inset:0;border-radius:inherit;background:var(--nido-step);opacity:0}
+.ck-tile svg.i{position:relative;width:18px;height:18px}
+.ck-tile .ok{position:absolute;right:-4px;bottom:-4px;width:16px;height:16px;border-radius:50%;background:var(--ds-text-success);color:var(--ds-text-inverse);display:grid;place-items:center;box-shadow:0 0 0 2px var(--ds-surface-sunken);opacity:0;transform:scale(.4)}
+.ck-tile .ok svg.i{width:10px;height:10px;stroke-width:3}
+.ck-st .lb{font-weight:600;font-size:15px;color:var(--nido-text-emphasis);letter-spacing:-.01em}
+.ck-st .lb small{display:block;font-weight:400;font-size:12.5px;color:var(--ds-text-subtlest);letter-spacing:0;height:0;overflow:hidden;opacity:0}
+.ck-prog{position:absolute;left:34px;right:34px;bottom:30px}
+.ck-prog .r{display:flex;justify-content:space-between;font-size:13px;color:var(--nido-text-emphasis)}
+.ck-bar{height:8px;border-radius:99px;background:var(--ds-background-neutral-hovered);margin-top:10px;overflow:hidden}
+.ck-bar i{display:block;height:100%;width:0;border-radius:inherit;background:var(--nido-step)}
+.ck-body{position:relative;overflow:hidden}
+.ck-in{position:absolute;left:64px;right:64px;top:26px}
+.ck-in h4{margin:0;font-size:13px;font-weight:600}
+.ck-in .d{color:var(--ds-text-subtle);font-size:12.5px;margin-top:3px}
+.ck-ok{margin-top:12px;border-radius:14px;padding:11px 14px;background:var(--ds-background-success);box-shadow:inset 0 0 0 1.3px var(--ds-border-success);display:flex;gap:10px}
+.ck-ok svg.i{color:var(--ds-text-success);width:18px;height:18px;margin-top:1px}
+.ck-ok b{font-weight:500;font-size:14px}
+.ck-ok small{display:block;color:var(--ds-text-subtle);font-size:12px}
+.ck-in h3{margin:20px 0 0;font:700 17px/1.2 Inter,sans-serif;letter-spacing:-.015em}
+.ck-name{display:flex;align-items:center;gap:8px;margin-top:14px;font-weight:600;font-size:13.5px}
+.ck-in .s{color:var(--ds-text-subtle);font-size:12.5px;margin-top:3px}
+.ck-doc{margin-top:12px;display:grid;grid-template-columns:1fr auto auto;gap:24px;align-items:center;padding:13px 14px;border-radius:14px;box-shadow:inset 0 0 0 1px var(--ds-border-input);font-size:13.5px}
+.ck-doc .v{color:var(--ds-text-subtle);font-size:12px}
+.ck-doc b,.ck-row b.c{font-weight:600;font-size:12.5px}
+.ck-list{margin-top:10px;border-radius:14px;box-shadow:inset 0 0 0 1px var(--ds-border-input);overflow:hidden}
+.ck-row{display:flex;align-items:center;gap:10px;height:37px;padding:0 14px;font-size:13.5px;color:var(--ds-text-subtle)}
+.ck-row+.ck-row{border-top:1px solid var(--ds-background-neutral-hovered)}
+.ck-row .v{color:var(--ds-text)}
+.ck-row .c{margin-left:auto;color:var(--ds-text)}
+.ck-mark{width:16px;height:16px;position:relative;flex:none}
+.ck-mark i{position:absolute;inset:1px;border-radius:50%;box-shadow:inset 0 0 0 1.3px var(--ds-border-bold)}
+.ck-mark svg.i{position:absolute;inset:0;width:16px;height:16px;color:var(--ds-text-success);stroke-width:2.2}
+.ck-foot{position:absolute;left:0;right:0;bottom:0;height:64px;border-top:1px solid var(--ds-border);background:var(--ds-surface);display:flex;align-items:center;justify-content:flex-end;padding:0 64px}
+.ck-foot .nx-btn{height:40px;padding:0 20px;font-size:14px}
+
+/* floating pieces */
+.nx-toast{width:320px;padding:12px 14px 12px 12px;display:flex;align-items:center;gap:12px;border-radius:14px;background:var(--ds-surface);
+  box-shadow:0 0 0 1px rgba(16,24,40,.06),0 1px 2px rgba(16,24,40,.04),0 12px 28px -10px rgba(16,24,40,.16),0 32px 64px -28px rgba(28,34,96,.22)}
+.nx-toast .ti{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none}
+.nx-toast .ti.g{background:var(--ds-background-success);color:var(--ds-text-success)} .nx-toast .ti.b{background:var(--ds-background-selected);color:var(--ds-text-brand)}
+.nx-toast .ti svg.i{width:17px;height:17px}
+.nx-toast .tx{flex:1;min-width:0}
+.nx-toast b{display:block;font-size:13px;line-height:18px}
+.nx-toast small{display:block;font-size:12px;color:var(--ds-text-subtlest);line-height:16px}
+.nx-toast time{font-size:11px;color:var(--ds-icon-subtle);align-self:flex-start;margin-top:2px}
+.nx-cursor{position:absolute;width:22px;height:22px;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
+.nx-cursor .rp{position:absolute;left:-14px;top:-14px;width:28px;height:28px;border-radius:50%;background:rgba(85,99,230,.25);opacity:0}
+
+/* narrow window (phones): same app, reflowed to 720px */
+.nx-win.nar{width:720px;height:1040px}
+.nar .nx-top .ic,.nar .nx-top .prop{display:none}
+.nar .nx-search{width:176px}
+.nar .nx-screen{padding:26px 26px 0}
+.nar .rg-head .acts{display:none}
+.nar .rg-tabs span{padding:0 10px;font-size:12.5px}
+.nar .rg-tr{grid-template-columns:36px 0 1fr 228px;padding:0 6px}
+.nar .rg-tr>span:nth-child(2){overflow:hidden;visibility:hidden}
+.nar .fo-sum{grid-template-columns:1fr 1fr}
+.nar .fo-acts .sp,.nar .fo-acts .sp~*{display:none}
+.nar .ck{grid-template-columns:236px 1fr}
+.nar .ck-side{padding:34px 22px 24px}
+.nar .ck-side h2{font-size:26px}
+.nar .ck-prog{left:22px;right:22px}
+.nar .ck-st .lb{font-size:14px}
+.nar .ck-in{left:26px;right:26px}
+.nar .ck-doc{grid-template-columns:1fr auto}.nar .ck-doc .v{display:none}
+.nar .ck-foot{padding:0 26px}
+
+html,body{margin:0;background:transparent;overflow:hidden}
+body{font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.stage{position:absolute;left:0;top:0;transform-origin:0 0}
+.pos{position:absolute}
+/* clickable affordances inside the app window */
+.nx [data-go],.nx .tab,.nx .rg-cb,.nx .fo-fact,.nx .fo-mail,.nx .ck-go,.nx .ck-back,.nx .rg-exp{cursor:pointer}
+.nx .ri[data-go]:hover{background:var(--ds-background-neutral);color:var(--ds-text)}
+.nx .ri.on[data-go]:hover{background:var(--ds-background-selected);color:var(--ds-text-brand)}
+.nx .tip{position:absolute;left:52px;top:50%;transform:translate(0,-50%);background:var(--ds-text);color:var(--ds-text-inverse);font:500 12px/1 Inter,sans-serif;padding:7px 9px;border-radius:7px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s;z-index:5}
+.nx .ri{position:relative}.nx .ri:hover .tip{opacity:1}
+.nx .rg-tabs span{transition:background .2s,color .2s}
+.nx .rg-tabs span:not(.on):hover{color:var(--ds-text)}
+.nx .nx-btn{transition:box-shadow .15s,background .15s,transform .1s}
+.nx .nx-btn:not(.pri):hover{box-shadow:inset 0 0 0 1px var(--ds-border-bold)}
+.nx .nx-btn.pri:hover{background:var(--ds-background-brand-bold-hovered)}
+.nx .nx-btn:active{transform:scale(.97)}
+.nx .nx-btn.done{background:var(--ds-background-success);color:var(--ds-text-success);box-shadow:inset 0 0 0 1px var(--ds-border-success)}
+.nx .rg-cb{position:relative;transition:background .15s,box-shadow .15s}
+.nx .rg-cb.on{background:var(--ds-background-brand-bold);box-shadow:none}
+.nx .rg-cb.on::after{content:"";position:absolute;left:5px;top:2px;width:4px;height:8px;border:solid var(--ds-surface);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.nx .rg-tr.sel{background:var(--ds-background-selected-subtle)}
+.nx .rg-tr{transition:background .4s}
+.nx .rg-tr.fresh{animation:fresh 1.6s ease}
+@keyframes fresh{from{background:var(--ds-background-selected)}to{background:transparent}}
+.nx .rg-empty{padding:28px 0;text-align:center;color:var(--ds-text-subtlest);font-size:13px}
+.nx .rg-st .nx-chip{position:static}
+.nx .screen{position:absolute;inset:0;transition:opacity .25s ease,transform .3s ease}
+.nx .screen.off{opacity:0;transform:translateX(14px);pointer-events:none}
+.nx .lck{position:absolute;inset:0;transition:opacity .25s ease;z-index:3}
+.nx .lck.off{opacity:0;pointer-events:none}
+.nx .ck-back{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--nido-text-emphasis);margin:-14px 0 18px}
+.nx .ck-back svg.i{width:15px;height:15px}
+.nx .ck-back:hover{color:var(--ds-text)}
+.nx .ck-step{color:var(--nido-step);font-weight:600}
+.nx .ck-tile .fill,.nx .ck-tile .ok,.nx .ck-st .lb small,.nx .ck-bar i{transition:all .35s ease}
+.nx .inbox{position:absolute;right:calc(var(--cut,0px) + 18px);top:64px;display:flex;flex-direction:column;gap:10px;align-items:flex-end;z-index:6;pointer-events:none}
+.nx .inbox .nx-toast{animation:tin .3s ease both}
+.nx .inbox .nx-toast.out{animation:tout .3s ease both}
+@keyframes tin{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+@keyframes tout{to{opacity:0;transform:translateY(-8px)}}
+/* floating pieces from the hero design, clickable */
+.float{cursor:pointer;border:0;padding:0;background:none;text-align:left;font:inherit;color:inherit;transition:transform .2s ease}
+.float:hover{transform:translateY(-2px)}
+.nx [tabindex]:focus-visible,.nx button:focus-visible{outline:2px solid var(--ds-border-focused);outline-offset:2px}
+.nx .rg-cb:focus-visible{outline-offset:3px;border-radius:var(--ds-radius-xsmall)}
+.float:focus-visible{outline:2px solid var(--nido-step);outline-offset:4px;border-radius:16px}
+.ckc{display:block;width:356px;padding:18px 18px 16px;border-radius:18px;background:var(--ds-surface);box-shadow:0 0 0 1px rgba(16,24,40,.06),0 1px 2px rgba(16,24,40,.04),0 16px 32px -12px rgba(16,24,40,.16),0 40px 80px -32px rgba(28,34,96,.24)}
+.ckc .hd{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.ckc .hd b{display:block;font:700 17px/1.2 "Inter Display",Inter,sans-serif;letter-spacing:-.02em}
+.ckc .hd small{display:block;color:var(--ds-text-subtle);font-size:12.5px;margin-top:3px}
+.ckc .row{display:flex;align-items:center;margin-top:18px}
+.ckc .row .ck-tile{width:36px;height:36px;border-radius:10px}
+.ckc .row .ck-tile svg.i{width:16px;height:16px}
+.ckc .row .ln{flex:1;height:1px;background:var(--ds-border-bold)}
+.ckc .pr{margin-top:14px;display:flex;justify-content:space-between;font-size:12.5px;color:var(--nido-text-emphasis)}
+.ckc .ck-bar{height:6px;margin-top:8px}
+.ckc .open{display:none}
+.float:hover .ckc .open,.float:focus-visible .ckc .open{display:inline}
+.ckc .open{font-size:12px;font-weight:600;color:var(--ds-text-brand);margin-left:6px}
+.ntf{display:block;position:relative}.ntf .nx-toast{position:relative}
+.ntf .go{position:absolute;right:14px;bottom:10px;font-size:11px;font-weight:600;color:var(--ds-text-brand);opacity:0;transition:opacity .2s}
+.float:hover .ntf .go,.float:focus-visible .ntf .go{opacity:1}
+.float:hover .ntf time,.float:focus-visible .ntf time{opacity:0}
+/* desktop:the window bleeds off the right edge, so screens lay out inside the visible part */
+.nx-win.tight .nx-main{right:var(--cut)}
+.nx-win.tight .nx-top{right:var(--cut)}
+.nx-win.tight .lck{right:var(--cut)}
+.nx-win.tight .rg-tr{grid-template-columns:36px 196px 1fr 232px}
+.nx-win.tight .rg-tr>span:nth-child(3) small{white-space:normal}
+.nx-win.tight .rg-head{flex-wrap:wrap;gap:12px}
+.nx-win.tight .ck{grid-template-columns:270px 1fr}
+.nx-win.tight .ck-in{left:40px;right:36px}
+.nx-win.tight .ck-foot{padding:0 36px}
+.nx-win.tight .ck-doc{grid-template-columns:1fr auto}.nx-win.tight .ck-doc .v{display:none}
+/* hint + mobile view pills (outside the scaled stage) */
+.hint{position:absolute;display:flex;align-items:center;gap:8px;font:500 12.5px/1 Inter,sans-serif;color:var(--ds-text-subtle);white-space:nowrap}
+.hint i{width:7px;height:7px;border-radius:50%;background:var(--nido-step);box-shadow:0 0 0 4px rgba(91,135,241,.18);animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 7px rgba(91,135,241,.06)}}
+.pills{position:absolute;left:0;right:0;display:none;justify-content:center;gap:6px}
+.pills button{height:36px;padding:0 14px;border-radius:999px;border:0;background:var(--ds-background-neutral);color:var(--nido-text-emphasis);font:500 13px Inter,sans-serif;cursor:pointer;transition:background .2s,color .2s}
+.pills button.on{background:var(--ds-background-neutral-bold);color:var(--ds-text-inverse)}
+.m .pills{display:flex}.m .hint{display:none}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+/* Nido app UI builders — rebuilt from the real Nido screens. Sample data = the app's demo property (Hotel Casa Demo). */
+(function () {
+  const P = {
+    grid: '<rect x="3.5" y="3.5" width="7" height="9" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="5" rx="1.5"/><rect x="13.5" y="11.5" width="7" height="9" rx="1.5"/><rect x="3.5" y="15.5" width="7" height="5" rx="1.5"/>',
+    home: '<path d="M3.5 10.2 12 3.5l8.5 6.7V19a1.5 1.5 0 0 1-1.5 1.5h-4v-6h-6v6H5A1.5 1.5 0 0 1 3.5 19z"/>',
+    bed: '<path d="M3 19.5v-7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v7M5 10.5V6.5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v4M3 16.5h18M12 4.5v6"/>',
+    moon: '<path d="M12.5 3.5a6.5 6.5 0 0 0 8 8 8.5 8.5 0 1 1-8-8z"/><path d="M18.5 3v4M20.5 5h-4"/>',
+    stamp: '<path d="M5 21h14M6.5 13.5h11a2 2 0 0 1 2 2V18H4.5v-2.5a2 2 0 0 1 2-2zM14 13.5v-4c0-1.5 1-1.6 1-3.5a3 3 0 0 0-6 0c0 1.9 1 2 1 3.5v4"/>',
+    bell: '<path d="M6 8.5a6 6 0 0 1 12 0c0 6.5 2.5 8.5 2.5 8.5h-17S6 15 6 8.5M10.3 20.5a2 2 0 0 0 3.4 0"/>',
+    cal: '<rect x="3.5" y="4.5" width="17" height="16" rx="2.5"/><path d="M8 3v3M16 3v3M3.5 9.5h17M8 13.5h.01M12 13.5h.01M16 13.5h.01M8 17h.01M12 17h.01"/>',
+    contact: '<rect x="4" y="4.5" width="16" height="16" rx="2.5"/><path d="M9 3v2.5M15 3v2.5"/><circle cx="12" cy="11.5" r="2.7"/><path d="M7.5 20.5c.6-2.3 2.4-3.5 4.5-3.5s3.9 1.2 4.5 3.5"/>',
+    users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.4 3.2-5.5 6.5-5.5s5.9 2.1 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18.5 14.8c1.7.8 2.7 2.6 3 5.2"/>',
+    idcard: '<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><circle cx="8.5" cy="11" r="2"/><path d="M5.5 16c.5-1.4 1.6-2 3-2s2.5.6 3 2M14.5 10h4M14.5 14h3"/>',
+    cash: '<rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.4"/><path d="M6 12h.01M18 12h.01"/>',
+    clip: '<rect x="8.5" y="2.5" width="7" height="4" rx="1"/><path d="M15.5 4.5h2a2 2 0 0 1 2 2V19a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2h2M9 14l2 2 4-4"/>',
+    store: '<path d="M4 9.5 5.5 4h13L20 9.5M4 9.5v10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-10M4 9.5c0 1.7 1.3 2.5 2.7 2.5S9.3 11.2 9.3 9.5c0 1.7 1.3 2.5 2.7 2.5s2.7-.8 2.7-2.5c0 1.7 1.3 2.5 2.6 2.5S20 11.2 20 9.5M9.5 20.5v-4.5h5v4.5"/>',
+    chart: '<path d="M3.5 3.5v17h17M7.5 15l3.5-4 3 2.5 5-6"/>',
+    sliders: '<path d="M20 7h-9M14 17H4"/><circle cx="7" cy="7" r="2.8"/><circle cx="17" cy="17" r="2.8"/>',
+    search: '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',
+    cloud: '<path d="M17.5 19H8a5 5 0 1 1 .9-9.9A6 6 0 0 1 20.4 11a4 4 0 0 1-2.9 8z"/>',
+    hand: '<path d="M18 11V6.5a1.5 1.5 0 0 0-3 0V11M15 10.5V4.5a1.5 1.5 0 0 0-3 0v6M12 10V5.5a1.5 1.5 0 0 0-3 0V14M18 8.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7h-1.5a7 7 0 0 1-5.6-2.8L4 15.5a1.6 1.6 0 0 1 2.5-2L9 16"/>',
+    lang: '<path d="M4 5.5h8M8 3.5v2M5.5 5.5c.8 3.3 3.2 5.8 6 7M10.5 5.5c-.8 3.8-3.4 6.8-6.5 8.2M12.5 20.5l4-9.5 4 9.5M13.8 17.5h5.4"/>',
+    logout: '<path d="M9.5 20.5h-4a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2h4M15.5 16.5l4.5-4.5-4.5-4.5M20 12H9"/>',
+    chevR: '<path d="m9.5 6 6 6-6 6"/>', chevD: '<path d="m6.5 9.5 5.5 5.5 5.5-5.5"/>',
+    dl: '<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M4.5 20h15"/>',
+    check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+    checkc: '<circle cx="12" cy="12" r="8.5"/><path d="m8.5 12.3 2.4 2.4 4.6-4.9"/>',
+    print: '<path d="M7 8.5V3.5h10v5M7 17.5H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="7" y="14" width="10" height="7" rx="1"/>',
+    mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/>',
+    doc: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6M9 9h2"/>',
+    wallet: '<path d="M19 7.5V6a2 2 0 0 0-2-2H5.5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2H19a2 2 0 0 0 2-2v-2.5"/><path d="M21 10.5h-4.5a2 2 0 0 0 0 4H21zM3.5 8h15"/>',
+    key: '<circle cx="8" cy="15" r="4.5"/><path d="m11.2 11.8 8.8-8.8M17 6l2.5 2.5M14.5 8.5l2 2"/>',
+    camera: '<path d="M14.5 4.5h-5L7.5 7H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2.5z"/><circle cx="12" cy="13" r="3.5"/>',
+    send: '<path d="M21 3 10.5 13.5M21 3l-6.5 18-4-7.5-7.5-4z"/>',
+  };
+  const I = (n, c = '') => `<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
+  const GLYPH = '<svg viewBox="15 24 70 50" aria-hidden="true"><path fill="currentColor" d="M82.74 43.78Q80.63 55.69 71.36 63.46Q62.1 71.23 50 71.23Q37.9 71.23 28.64 63.46Q19.37 55.69 17.26 43.78Q17.24 43.66 17.24 43.53Q17.24 43.41 17.27 43.29Q17.3 43.17 17.35 43.06Q17.4 42.94 17.47 42.84Q17.54 42.74 17.62 42.66Q17.71 42.57 17.82 42.51Q17.92 42.44 18.04 42.4Q18.15 42.35 18.27 42.33Q18.37 42.31 18.47 42.31Q18.57 42.31 18.68 42.32Q18.78 42.34 18.87 42.37Q18.97 42.4 19.06 42.45Q19.15 42.49 19.23 42.55Q19.31 42.61 19.38 42.69Q19.45 42.76 19.51 42.84Q19.57 42.92 19.62 43.02Q23.03 50.08 31.33 54.42Q39.72 58.82 50 58.82Q60.28 58.82 68.67 54.42Q76.97 50.08 80.38 43.02Q80.44 42.9 80.51 42.81Q80.59 42.71 80.68 42.63Q80.77 42.54 80.88 42.48Q80.98 42.42 81.1 42.38Q81.22 42.34 81.34 42.32Q81.46 42.3 81.58 42.31Q81.71 42.32 81.82 42.35Q81.94 42.38 82.05 42.43Q82.15 42.48 82.23 42.54Q82.31 42.6 82.38 42.67Q82.46 42.74 82.52 42.82Q82.58 42.9 82.62 42.99Q82.67 43.08 82.7 43.18Q82.73 43.27 82.75 43.37Q82.76 43.48 82.76 43.58Q82.76 43.68 82.74 43.78ZM40.02 38.76C43.64 29.79 52.39 24.88 59.56 27.77C66.72 30.67 69.6 40.28 65.98 49.24C65.32 50.88 64.49 52.38 63.53 53.72Q57.29 56.07 50 56.07Q45.04 56.07 40.56 54.98C38.05 50.63 37.68 44.56 40.02 38.76Z"/></svg>';
+
+  const RAIL = [['grid', 'home', 'bed', 'moon', 'stamp', 'bell'], ['cal'], ['contact', 'users'], ['idcard'], ['cash'], ['clip'], ['store'], ['chart'], ['sliders']];
+
+  function shell(inner, active) {
+    const rail = RAIL.map(g => `<div class="grp">${g.map(n => `<span class="ri${n === active ? ' on' : ''}" data-ri="${n}">${I(n)}</span>`).join('')}</div>`).join('');
+    return `<div class="nx-shell">
+      <div class="nx-rail"><div class="nx-logo"><span>${GLYPH}</span></div>${rail}</div>
+      <span class="nx-collapse">${I('chevR')}</span>
+      <div class="nx-top">
+        <div class="nx-search">${I('search')}<span>Buscar</span><span class="k"><kbd>⌘</kbd><kbd>K</kbd></span></div>
+        <span class="nx-online">${I('cloud')}En línea</span>
+        <span class="ic">${I('hand')}</span><span class="ic">${I('lang')}</span>
+        <span class="prop">Hotel Casa Demo</span>
+        <span class="out">${I('logout')}Cerrar sesión</span>
+      </div>
+      <div class="nx-main">${inner}</div></div>`;
+  }
+
+  // Registros (SIRE + TRA) — rows as in the app
+  const RG = [
+    ['1022', 'SIRE · entrada', '03/12/2026', 'Isabella Rossi', 'Enviado a SIRE por Nido. Código: —', 'Aceptado por Migración Colombia', 'new'],
+    ['1022', 'Tarjeta de registro (TRA)', '03/12/2026', 'Isabella Rossi', 'Enviado a TRA por Nido. Código: 70403', 'Aceptado por MinCIT', 'new'],
+    ['1001', 'SIRE · entrada', '02/12/2026', 'James Carter', 'Enviado a SIRE por Nido. Código: —', 'Aceptado por Migración Colombia'],
+    ['1003', 'SIRE · entrada', '02/12/2026', 'Sophie Martin', 'Enviado a SIRE por Nido. Código: —', 'Aceptado por Migración Colombia'],
+    ['1000', 'Tarjeta de registro (TRA)', '03/12/2026', 'Andrés Gutiérrez Mora', 'Enviado a TRA por Nido. Código: 70401', 'Aceptado por MinCIT'],
+    ['1005', 'SIRE · entrada', '02/12/2026', 'Lucas Fernández', 'Enviado a SIRE por Nido. Código: —', 'Aceptado por Migración Colombia'],
+    ['1001', 'Tarjeta de registro (TRA)', '03/12/2026', 'James Carter', 'Enviado a TRA por Nido. Código: 70402', 'Aceptado por MinCIT'],
+  ];
+  function registros(o = {}) {
+    const rows = RG.map((r, i) => `<div class="rg-tr${r[6] ? ' nw' : ''}" data-row="${i}"><span class="rg-cb"></span>
+      <span><span class="a">${r[0]}</span><small>${r[1]} · ${r[2]}</small></span>
+      <span><span class="a">${r[3]}</span><small class="rg-msg">${r[6] && o.pending ? 'Pendiente de envío' : r[4]}</small></span>
+      <span class="rg-st">${r[6] ? `<span class="nx-chip a st-p">Por enviar</span><span class="nx-chip b st-s">Enviando…</span>` : ''}<span class="nx-chip g st-ok">${r[5]}</span></span></div>`).join('');
+    return `<div class="nx-screen rg">
+      <div class="rg-head"><div><h1>Registros</h1><p class="lead">Lo que esta propiedad debe reportar a SIRE (Migración Colombia) y TRA (MinCIT).</p></div>
+        <div class="acts"><span class="nx-btn">${I('dl')}Exportar borrador SIRE</span><span class="nx-btn">${I('dl')}Exportar borrador TRA</span></div></div>
+      <div class="rg-day">Día 03/12/2026 <span class="nx-chip g"><span class="rg-n1">7</span>&nbsp;radicados</span></div>
+      <div class="rg-note">Nido envía solo a Migración Colombia y MinCIT los registros de SIRE y TRA que deja cada entrada o salida desde hoy (modo Automático).</div>
+      <div class="rg-tabs"><span>Por enviar&nbsp;·&nbsp;<i class="rg-c0" style="font-style:normal">0</i></span><span>Enviando&nbsp;·&nbsp;<i class="rg-c1" style="font-style:normal">0</i></span><span class="on">Radicados&nbsp;·&nbsp;<i class="rg-c2" style="font-style:normal">7</i></span><span>Descartados&nbsp;·&nbsp;0</span><span>Todos&nbsp;·&nbsp;<i class="rg-c3" style="font-style:normal">7</i></span></div>
+      <div class="nx-card rg-table"><div class="rg-tr h"><span class="rg-cb"></span><span>Reserva</span><span>Huésped y registro</span><span>Estado</span></div><div class="rg-body">${rows}</div></div>
+    </div>`;
+  }
+
+  // Folio — line items exactly as the app's demo folio
+  const FO = [
+    ['Noche 2026-12-02', '02/12/2026 · Cargo · Alojamiento', 361345],
+    ['Impuesto', '02/12/2026 · Alojamiento · IVA 19%', 68655],
+    ['Cena en el restaurante — 2 personas', '03/12/2026 · Cargo · Alimentos y bebidas', 80672],
+    ['Impuesto', '03/12/2026 · Alimentos y bebidas · IVA 19%', 15328],
+    ['Minibar — agua, cerveza y snacks', '03/12/2026 · Cargo · Alimentos y bebidas', 31933],
+    ['Impuesto', '03/12/2026 · Alimentos y bebidas · IVA 19%', 6067],
+    ['Lavandería express', '03/12/2026 · Cargo · Otros', 37815],
+    ['Impuesto', '03/12/2026 · Otros · IVA 19%', 7185],
+  ];
+  const cop = n => (n < 0 ? '-' : '') + '$ ' + Math.abs(Math.round(n)).toLocaleString('es-CO').replace(/,/g, '.');
+  function folio() {
+    const items = FO.map((f, i) => `<div class="fo-li" data-li="${i}"><span><span class="t">${f[0]}</span><small>${f[1]}</small></span><span class="m num">${cop(f[2])}</span></div>`).join('')
+      + `<div class="fo-li pay" data-li="8"><span><span class="t">Pago</span><small>03/12/2026 · Datáfono</small><span class="nx-chip b">Entrega contable: pendiente</span></span><span class="m num">-$ 609.000</span></div>`;
+    return `<div class="nx-screen fo">
+      <div class="fo-head"><div><h1>Folio</h1><p class="lead">Isabella Rossi · Reserva 1022 · Hab. 201 · 02/12 – 03/12/2026</p></div></div>
+      <div class="nx-card fo-card">
+        <div class="fo-sum"><div><small>Cargos</small><b class="num fo-v0">$ 609.000</b></div><div><small>Pagado</small><b class="num fo-v1">$ 609.000</b></div><div><small>Reembolsado</small><b class="num">$ 0</b></div><div><small>Saldo a favor</small><b class="num">$ 0</b></div></div>
+        <div class="fo-acts"><span class="nx-btn pri">Solicitar reembolso</span><span class="nx-btn fo-fact">Facturar</span><span class="nx-btn">Más ${I('chevD')}</span><span class="sp"></span><span class="nx-btn">${I('print')}Imprimir ${I('chevD')}</span><span class="nx-btn">${I('mail')}Enviar por correo</span></div>
+        <div class="fo-clip"><div class="fo-list">${items}</div></div>
+      </div></div>`;
+  }
+
+  // Check-in wizard
+  const STEPS = [['users', 'Huéspedes', 'Isabella Rossi'], ['doc', 'Registro y firma', 'Firmado'], ['bed', 'Habitación', 'Hab. 201'], ['wallet', 'Pago', 'Al salir'], ['key', 'Confirmar', 'Llave entregada']];
+  const ROWS = [['Nacionalidad', 'Italia'], ['Fecha de nacimiento', '11/12/1990'], ['Sexo', 'Femenino'], ['Ciudad de residencia', 'Milán'], ['Ciudad de procedencia', 'Bogotá'], ['Correo electrónico', 'i****i@example.com'], ['Teléfono', '****4567']];
+  function checkin() {
+    const steps = STEPS.map((s, i) => `<div class="ck-st" data-st="${i}"><span class="ck-tile"><span class="fill"></span>${I(s[0])}<span class="ok">${I('check')}</span></span><span class="lb">${s[1]}<small>${s[2]}</small></span></div>`).join('');
+    const rows = ROWS.map((r, i) => `<div class="ck-row" data-ck="${i}"><span class="ck-mark"><i></i>${I('check')}</span><span>${r[0]} · <span class="v">${r[1]}</span></span><b class="c">Cambiar</b></div>`).join('');
+    return `<div class="ck">
+      <div class="ck-side"><h2>Check-in</h2><div class="who">Isabella Rossi · 1022</div><div class="ck-steps">${steps}</div>
+        <div class="ck-prog"><div class="r"><span>Progreso</span><span class="num ck-pct">0%</span></div><div class="ck-bar"><i></i></div></div></div>
+      <div class="ck-body"><div class="ck-in">
+        <h4>Antes del check-in</h4><div class="d">Confirma cada punto con el huésped antes de entregarle la habitación.</div>
+        <div class="ck-ok">${I('checkc')}<span><b>Llega antes de la hora de check-in (15:00).</b><small>Confirmado con el huésped</small></span></div>
+        <h3>Habitación 201 · Huésped 1 de 1</h3>
+        <div class="ck-name">Isabella Rossi <span class="nx-chip b">Titular</span></div><div class="s">De la reserva · Su ficha tiene todo lo que pide la tarjeta de registro.</div>
+        <div class="ck-doc"><span>Pasaporte ****2345 · IT</span><span class="v">El documento vence el 2032-06-30.</span><b>Cambiar documento</b></div>
+        <div class="ck-list">${rows}</div>
+      </div><div class="ck-foot"><span class="nx-btn pri ck-go">Continuar</span></div></div></div>`;
+  }
+
+  function toast(kind, title, sub, time = 'ahora') {
+    const ic = { inv: ['doc', 'g'], ok: ['checkc', 'g'], send: ['send', 'b'], moon: ['moon', 'b'] }[kind] || ['checkc', 'g'];
+    return `<div class="nx-toast"><span class="ti ${ic[1]}">${I(ic[0])}</span><span class="tx"><b>${title}</b><small>${sub}</small></span><time>${time}</time></div>`;
+  }
+  const CURSOR = '<div class="nx-cursor"><span class="rp"></span><svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 3.2v15.6l4.3-4.1 2.8 6.3 2.6-1.1-2.7-6.2h6z" fill="#0B0F19" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg></div>';
+
+  window.NidoUI = { I, GLYPH, shell, registros, folio, checkin, toast, CURSOR, cop, FO };
+})();
+
+</script>
+<script>
+{
+  const U = NidoUI, I = U.I, root = document.getElementById('root');
+  const ROWS0 = [
+    { id: 'r1', res: '1022', type: 'SIRE · entrada', date: '03/12/2026', g: 'Isabella Rossi', sys: 'SIRE', code: '—', ok: 'Aceptado por Migración Colombia', st: 'ok', isa: 1 },
+    { id: 'r2', res: '1022', type: 'Tarjeta de registro (TRA)', date: '03/12/2026', g: 'Isabella Rossi', sys: 'TRA', code: '70403', ok: 'Aceptado por MinCIT', st: 'ok', isa: 1 },
+    { id: 'r3', res: '1001', type: 'SIRE · entrada', date: '02/12/2026', g: 'James Carter', sys: 'SIRE', code: '—', ok: 'Aceptado por Migración Colombia', st: 'ok' },
+    { id: 'r4', res: '1003', type: 'SIRE · entrada', date: '02/12/2026', g: 'Sophie Martin', sys: 'SIRE', code: '—', ok: 'Aceptado por Migración Colombia', st: 'ok' },
+    { id: 'r5', res: '1000', type: 'Tarjeta de registro (TRA)', date: '03/12/2026', g: 'Andrés Gutiérrez Mora', sys: 'TRA', code: '70401', ok: 'Aceptado por MinCIT', st: 'ok' },
+    { id: 'r6', res: '1005', type: 'SIRE · entrada', date: '02/12/2026', g: 'Lucas Fernández', sys: 'SIRE', code: '—', ok: 'Aceptado por Migración Colombia', st: 'ok' },
+    { id: 'r7', res: '1001', type: 'Tarjeta de registro (TRA)', date: '03/12/2026', g: 'James Carter', sys: 'TRA', code: '70402', ok: 'Aceptado por MinCIT', st: 'ok' },
+  ];
+  const S = { view: 'registros', tab: 'ok', rows: ROWS0.map(r => ({ ...r })), sel: new Set(), step: 5, ckDone: true, invoiced: true, timers: [] };
+  let mode = '', R = {}, center = false;
+  addEventListener('message', e => { if (e.data && typeof e.data.nidoHeroC === 'boolean' && e.data.nidoHeroC !== center) { center = e.data.nidoHeroC; if (R.win) layout(); } });
+  const STEPS = ['Huéspedes', 'Registro y firma', 'Habitación', 'Pago', 'Confirmar'];
+
+  function build() {
+    mode = innerWidth < 640 ? 'm' : 'd';
+    document.body.className = mode;
+    const W = mode === 'm' ? 720 : 1200, H = mode === 'm' ? 900 : 760;
+    const tiles = ['users', 'doc', 'bed', 'wallet', 'key'].map(t => `<span class="ck-tile"><span class="fill"></span>${I(t)}<span class="ok">${I('check')}</span></span>`).join('<span class="ln"></span>');
+    root.innerHTML = `<div class="hint"><i></i>Vista interactiva · prueba el menú, las pestañas y las tarjetas</div>
+      <div class="stage nx" id="stage">
+        <div class="nx-win${mode === 'm' ? ' nar' : ''} pos" id="win" style="width:${W}px;height:${H}px">
+          ${U.shell(`<div class="screen" id="Srg">${U.registros()}</div><div class="screen off" id="Sfo">${U.folio()}</div>`, 'idcard')}
+          <div class="lck off" id="Lck">${U.checkin()}</div>
+          <div class="inbox" id="inbox"></div>
+        </div>
+        <button class="float pos" id="fInv" aria-label="Abrir el folio de Isabella Rossi"><span class="ntf">${U.toast('inv', 'Factura electrónica emitida', 'DIAN · desde el folio · $ 609.000')}<span class="go">Ver folio →</span></span></button>
+        <button class="float pos" id="fCk" aria-label="Abrir el check-in de Isabella Rossi"><span class="ckc"><span class="hd"><span><b>Check-in<span class="open">Abrir →</span></b><small>Isabella Rossi · 1022 · Hab. 201</small></span><span class="nx-chip g" id="ckChip">Completado</span></span>
+          <span class="row">${tiles}</span><span class="pr"><span>Progreso</span><span class="num" id="ckPct2">100%</span></span><span class="ck-bar"><i id="ckBar2"></i></span></span></button>
+      </div>
+      <div class="pills" id="pills"><button data-v="registros">Registros</button><button data-v="folio">Folio</button><button data-v="checkin">Check-in</button></div>`;
+    const $ = s => root.querySelector(s), $$ = s => [...root.querySelectorAll(s)];
+    R = { stage: $('#stage'), win: $('#win'), Srg: $('#Srg'), Sfo: $('#Sfo'), Lck: $('#Lck'), shell: $('.nx-shell'), inbox: $('#inbox'), fInv: $('#fInv'), fCk: $('#fCk'), hint: $('.hint'), pills: $('#pills') };
+    // rail: only screens this demo has are clickable
+    const RAIL = { idcard: 'Registros', cash: 'Folio' };
+    $$('.nx-rail .ri').forEach(r => { const v = RAIL[r.dataset.ri]; if (v) { r.dataset.go = v === 'Registros' ? 'registros' : 'folio'; r.insertAdjacentHTML('beforeend', `<span class="tip">${v}</span>`); r.setAttribute('role', 'button'); r.setAttribute('tabindex', '0'); r.setAttribute('aria-label', v); } });
+    // wizard: back link to the app, real pattern from Configuración
+    $('.ck-side').insertAdjacentHTML('afterbegin', `<span class="ck-back" role="button" tabindex="0"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg>Volver a operación</span>`);
+    $('.ck-in h4').innerHTML = '<span class="ck-step"></span>';
+    // registros: tabs + export buttons become controls
+    const tabs = $$('.rg-tabs span'); const keys = ['pending', 'sending', 'ok', 'discarded', 'all'];
+    const tl = $('.rg-tabs'); tl.setAttribute('role', 'tablist'); tl.setAttribute('aria-label', 'Estado de los registros');
+    $('.rg-table').id = 'rgPanel'; $('.rg-table').setAttribute('role', 'tabpanel');
+    tabs.forEach((t, i) => { t.classList.add('tab'); t.dataset.tab = keys[i]; t.id = 'rgTab-' + keys[i]; t.setAttribute('role', 'tab'); t.setAttribute('aria-controls', 'rgPanel'); });
+    // ADS tabs pattern: arrow keys, Home and End move between tabs and select them
+    tl.addEventListener('keydown', e => {
+      const list = $$('.rg-tabs .tab'), k = list.indexOf(document.activeElement); if (k < 0) return;
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); return list[k].click(); }
+      const to = { ArrowRight: k + 1, ArrowLeft: k - 1, Home: 0, End: list.length - 1 }[e.key]; if (to === undefined) return;
+      e.preventDefault(); const t = list[(to + list.length) % list.length]; t.click(); t.focus();
+    });
+    // ADS checkbox pattern: focusable, Space toggles
+    root.addEventListener('keydown', e => { const cb = e.target.closest && e.target.closest('.rg-cb[role=checkbox]'); if (cb && e.key === ' ') { e.preventDefault(); cb.click(); } });
+    $$('.rg-head .nx-btn').forEach((b, i) => { b.classList.add('rg-exp'); b.dataset.exp = i ? 'TRA' : 'SIRE'; });
+    const hcb = $('.rg-table .rg-tr.h .rg-cb'); hcb.dataset.all = '1'; hcb.setAttribute('role', 'checkbox'); hcb.setAttribute('tabindex', '0'); hcb.setAttribute('aria-label', 'Seleccionar todos los registros visibles');
+    // folio: invoice + email
+    const fb = $$('.fo-acts .nx-btn'); fb[4] && fb[4].classList.add('fo-mail');
+    layout(); render();
+    root.querySelectorAll('[role=button]').forEach(el => el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); } }));
+  }
+
+  // composition positions, in app pixels (the stage is scaled to fit the frame)
+  function layout() {
+    const fw = innerWidth;
+    if (mode === 'd' && center) { // tablet: centered composition, window in the middle, cards overlapping each side
+      const s = Math.min(.75, (fw - 4) / 1376), off = Math.max(0, (fw - 1376 * s) / 2);
+      place(R.win, 88, 40); place(R.fInv, 1056, 248); place(R.fCk, 0, 582);
+      R.stage.style.left = off + 'px'; R.stage.style.transform = `scale(${s})`;
+      R.win.classList.remove('tight'); R.win.style.setProperty('--cut', '0px');
+      R.hint.style.left = fw / 2 + 'px'; R.hint.style.transform = 'translateX(-50%)'; R.hint.style.top = '0px';
+      post(Math.round(870 * s));
+    } else if (mode === 'd') {
+      const s = Math.min(.75, fw / 990);
+      R.stage.style.left = '0px'; R.hint.style.transform = '';
+      place(R.win, 152, 40); place(R.fInv, 12, 248); place(R.fCk, 64, 582);
+      R.stage.style.transform = `scale(${s})`;
+      const cut = Math.max(0, Math.round(1200 - (fw / s - 152)));
+      R.win.classList.toggle('tight', cut > 40); R.win.style.setProperty('--cut', cut + 'px');
+      R.hint.style.left = 152 * s + 'px'; R.hint.style.top = '0px';
+      post(Math.round(870 * s));
+    } else {
+      const s = (fw - 2) / 744;
+      R.stage.style.left = '0px';
+      place(R.win, 0, 54); place(R.fInv, 398, 0); place(R.fCk, 14, 790);
+      R.fCk.style.transformOrigin = '0 0';
+      R.stage.style.transform = `scale(${s})`;
+      const h = Math.round(980 * s);
+      R.pills.style.top = (h + 14) + 'px';
+      post(h + 62);
+    }
+  }
+  const place = (el, x, y) => { el.style.left = x + 'px'; el.style.top = y + 'px'; };
+  const post = h => { document.body.style.height = h + 'px'; try { parent.postMessage({ nidoDemoH: h }, '*'); } catch (e) {} };
+
+  // ---------- rendering ----------
+  const CHIP = { pending: ['a', 'Por enviar'], sending: ['b', 'Enviando…'], discarded: ['a', 'Descartado'] };
+  function rowHTML(r) {
+    const [k, lbl] = r.st === 'ok' ? ['g', r.ok] : CHIP[r.st];
+    const msg = r.st === 'ok' ? `Enviado a ${r.sys} por Nido. Código: ${r.code}` : r.st === 'sending' ? `Enviando a ${r.sys}…` : 'Pendiente de envío';
+    return `<div class="rg-tr${S.sel.has(r.id) ? ' sel' : ''}${r.fresh ? ' fresh' : ''}" data-row="${r.id}"><span class="rg-cb${S.sel.has(r.id) ? ' on' : ''}" role="checkbox" tabindex="0" aria-label="Seleccionar reserva ${r.res} de ${r.g}" aria-checked="${S.sel.has(r.id)}" data-id="${r.id}"></span>
+      <span><span class="a">${r.res}</span><small>${r.type} · ${r.date}</small></span>
+      <span><span class="a">${r.g}</span><small class="rg-msg">${msg}</small></span>
+      <span class="rg-st"><span class="nx-chip ${k}">${lbl}</span></span></div>`;
+  }
+  function render() {
+    const vis = S.rows.filter(r => r.show !== false);
+    const cnt = k => vis.filter(r => r.st === k).length;
+    const n = { pending: cnt('pending'), sending: cnt('sending'), ok: cnt('ok'), discarded: cnt('discarded'), all: vis.length };
+    root.querySelectorAll('.rg-tabs .tab').forEach(t => {
+      const k = t.dataset.tab, label = t.textContent.split('·')[0].trim();
+      t.innerHTML = `${label}&nbsp;·&nbsp;${n[k]}`; t.classList.toggle('on', k === S.tab);
+      t.setAttribute('aria-selected', k === S.tab); t.tabIndex = k === S.tab ? 0 : -1;
+    });
+    root.querySelector('.rg-n1').textContent = n.ok;
+    const list = S.tab === 'all' ? vis : vis.filter(r => r.st === S.tab);
+    root.querySelector('.rg-body').innerHTML = list.length ? list.map(rowHTML).join('') : `<div class="rg-empty">No hay registros ${S.tab === 'pending' ? 'por enviar' : S.tab === 'sending' ? 'enviándose' : 'en esta vista'}.</div>`;
+    const allCb = root.querySelector('[data-all]'); const allOn = list.length && list.every(r => S.sel.has(r.id));
+    allCb.classList.toggle('on', !!allOn);
+    const someOn = list.some(r => S.sel.has(r.id)); allCb.setAttribute('aria-checked', allOn ? 'true' : someOn ? 'mixed' : 'false');
+    root.querySelector('#rgPanel').setAttribute('aria-labelledby', 'rgTab-' + S.tab);
+    // screens
+    R.Srg.classList.toggle('off', S.view !== 'registros'); R.Sfo.classList.toggle('off', S.view !== 'folio');
+    R.Lck.classList.toggle('off', S.view !== 'checkin'); R.shell.style.visibility = S.view === 'checkin' ? 'hidden' : '';
+    root.querySelectorAll('.nx-rail .ri').forEach(r => r.classList.toggle('on', r.dataset.ri === (S.view === 'folio' ? 'cash' : 'idcard')));
+    R.pills.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === S.view));
+    // folio invoice button
+    renderCheckin();
+  }
+  function renderCheckin() {
+    const done = S.ckDone, st = done ? 5 : S.step, pct = done ? 100 : st * 20;
+    root.querySelectorAll('.ck-st').forEach((el, i) => {
+      const fin = done || i < st, cur = !done && i === st;
+      el.querySelector('.fill').style.opacity = cur || (done && i === 4) ? 1 : 0;
+      el.querySelector('.ck-tile').style.color = cur || (done && i === 4) ? '#fff' : '';
+      const ok = el.querySelector('.ok'); ok.style.opacity = fin ? 1 : 0; ok.style.transform = fin ? 'none' : 'scale(.4)';
+      const sm = el.querySelector('small'); sm.style.opacity = fin ? 1 : 0; sm.style.height = fin ? '16px' : '0px';
+    });
+    root.querySelector('.ck-pct').textContent = pct + '%'; root.querySelector('.ck-bar i').style.width = pct + '%';
+    root.querySelector('.ck-step').textContent = done ? 'Check-in completado' : `Paso ${st + 1} de 5 · ${STEPS[st]}`;
+    root.querySelectorAll('.ck-row .ck-mark svg').forEach(s => s.style.opacity = 1);
+    root.querySelectorAll('.ck-row .ck-mark i').forEach(s => s.style.opacity = 0);
+    const go = root.querySelector('.ck-go'); go.textContent = done ? 'Ver registros' : st === 4 ? 'Confirmar check-in' : 'Continuar';
+    // floating card mirrors the same state
+    root.querySelectorAll('#fCk .ck-tile').forEach((t, i) => {
+      const fin = done || i < st, cur = !done && i === st;
+      t.querySelector('.fill').style.opacity = cur || (done && i === 4) ? 1 : 0; t.style.color = cur || (done && i === 4) ? '#fff' : '';
+      const ok = t.querySelector('.ok'); ok.style.opacity = fin ? 1 : 0; ok.style.transform = fin ? 'none' : 'scale(.4)';
+    });
+    const chip = root.querySelector('#ckChip'); chip.textContent = done ? 'Completado' : 'En curso'; chip.className = 'nx-chip ' + (done ? 'g' : 'b');
+    root.querySelector('#ckPct2').textContent = pct + '%'; root.querySelector('#ckBar2').style.width = pct + '%';
+  }
+
+  function toast(kind, title, sub) {
+    const d = document.createElement('div'); d.innerHTML = U.toast(kind, title, sub); const t = d.firstChild;
+    R.inbox.prepend(t); while (R.inbox.children.length > 2) R.inbox.lastChild.remove();
+    setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 320); }, 2800);
+  }
+  const later = (fn, ms) => S.timers.push(setTimeout(fn, ms));
+  function go(v) { S.view = v; render(); }
+
+  // ---------- actions ----------
+  function openCheckin() {
+    S.timers.forEach(clearTimeout); S.timers = [];
+    if (S.ckDone) { // start this reservation's check-in again: its SIRE/TRA records are created when it is confirmed
+      S.ckDone = false; S.step = 0;
+      S.rows.forEach(r => { if (r.isa) { r.show = false; r.st = 'pending'; } S.sel.delete(r.id); });
+    }
+    go('checkin');
+  }
+  function next() {
+    if (S.ckDone) { S.tab = 'all'; go('registros'); return; }
+    if (S.step < 4) { S.step++; renderCheckin(); return; }
+    S.ckDone = true; renderCheckin(); toast('ok', 'Check-in completado', 'Isabella Rossi · Hab. 201');
+    later(() => { // Nido creates and sends the SIRE and TRA records on its own (Automatic mode)
+      S.tab = 'all'; S.rows.forEach(r => { if (r.isa) { r.show = true; r.st = 'pending'; r.fresh = 1; } });
+      S.rows.sort((a, b) => (b.isa || 0) - (a.isa || 0)); go('registros');
+      later(() => { S.rows.forEach(r => { if (r.isa) { r.st = 'sending'; r.fresh = 0; } }); render(); }, 900);
+      later(() => { S.rows.forEach(r => { if (r.isa) r.st = 'ok'; }); render(); toast('send', 'SIRE y TRA radicados', 'Migración Colombia y MinCIT · 1022'); }, 2100);
+    }, 900);
+  }
+
+  root.addEventListener('click', e => {
+    const t = e.target;
+    const goEl = t.closest('[data-go]'); if (goEl) return go(goEl.dataset.go);
+    const tab = t.closest('.tab'); if (tab) { S.tab = tab.dataset.tab; return render(); }
+    const cb = t.closest('.rg-cb');
+    if (cb) {
+      const vis = S.rows.filter(r => r.show !== false && (S.tab === 'all' || r.st === S.tab));
+      if (cb.dataset.all) { const all = vis.every(r => S.sel.has(r.id)); vis.forEach(r => all ? S.sel.delete(r.id) : S.sel.add(r.id)); }
+      else { const id = cb.dataset.id; S.sel.has(id) ? S.sel.delete(id) : S.sel.add(id); }
+      return render();
+    }
+    const ex = t.closest('.rg-exp'); if (ex) return toast('doc', `Borrador ${ex.dataset.exp} exportado`, S.sel.size ? `${S.sel.size} registro${S.sel.size > 1 ? 's' : ''} seleccionado${S.sel.size > 1 ? 's' : ''}` : 'Registros del 03/12/2026');
+    if (t.closest('.fo-fact')) { const b = t.closest('.fo-fact'); b.classList.add('done'); setTimeout(() => b.classList.remove('done'), 1400); R.fInv.animate([{ transform: 'translateY(-6px)' }, { transform: 'none' }], { duration: 400, easing: 'ease-out' }); return toast('inv', 'Factura electrónica emitida', 'DIAN · desde el folio · $ 609.000'); }
+    if (t.closest('.fo-mail')) return toast('send', 'Folio enviado por correo', 'i****i@example.com');
+    if (t.closest('.ck-go')) return next();
+    if (t.closest('.ck-back')) return go('registros');
+    if (t.closest('#fCk')) return openCheckin();
+    if (t.closest('#fInv')) return go('folio');
+    const pill = t.closest('.pills button'); if (pill) return pill.dataset.v === 'checkin' ? openCheckin() : go(pill.dataset.v);
+  });
+  let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { const m = innerWidth < 640 ? 'm' : 'd'; if (m !== mode) build(); else layout(); }, 100); });
+  addEventListener('scroll', () => { if (scrollX || scrollY) scrollTo(0, 0); });
+  document.addEventListener('scroll', e => { const el = e.target; if (el !== document && (el.scrollTop || el.scrollLeft)) { el.scrollTop = 0; el.scrollLeft = 0; } }, true);
+  build();
+  document.fonts && document.fonts.ready.then(layout);
+}
+</script>
+</body>
+</html>
