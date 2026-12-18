@@ -6,7 +6,7 @@
 html,body{margin:0}
 body{background:transparent}
 .stage{position:relative;overflow:hidden}
-.stage.bg{background:radial-gradient(60% 55% at 50% 38%,#FFFFFF 0%,rgba(255,255,255,0) 70%),linear-gradient(180deg,#F3F6FB 0%,#EBEFF6 100%)}
+.stage.bg{background:radial-gradient(60% 55% at 50% 38%,var(--ds-surface) 0%,rgba(255,255,255,0) 70%),var(--nido-surface-gradient)}
 .stage.d{width:1600px;height:1000px}
 .stage.m{width:1000px;height:960px}
 .stage .nx-win{position:absolute}
@@ -14,19 +14,19 @@ body{background:transparent}
 .m .nx-win{left:84px;top:150px;transform:scale(.82);transform-origin:0 0}
 .fl{position:absolute}
 /* check-in summary card, built from the wizard's own parts */
-.ckc{width:356px;padding:18px 18px 16px;border-radius:18px;background:#fff;
+.ckc{width:356px;padding:18px 18px 16px;border-radius:18px;background:var(--ds-surface);
   box-shadow:0 0 0 1px rgba(16,24,40,.06),0 1px 2px rgba(16,24,40,.04),0 16px 32px -12px rgba(16,24,40,.16),0 40px 80px -32px rgba(28,34,96,.24)}
 .ckc .hd{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .ckc .hd b{display:block;font:700 17px/1.2 "Inter Display",Inter,sans-serif;letter-spacing:-.02em}
-.ckc .hd small{display:block;color:#475467;font-size:12.5px;margin-top:3px}
+.ckc .hd small{display:block;color:var(--ds-text-subtle);font-size:12.5px;margin-top:3px}
 .ckc .row{display:flex;align-items:center;margin-top:18px}
 .ckc .row .ck-tile{width:36px;height:36px;border-radius:10px}
 .ckc .row .ck-tile .ok{opacity:1;transform:none}
 .ckc .row .ck-tile svg.i{width:16px;height:16px}
-.ckc .row .ln{flex:1;height:1px;background:#DDE1E8}
-.ckc .row .ck-tile.on{color:#fff}.ckc .row .ck-tile.on .fill{opacity:1}
-.ckc .lbls{display:flex;justify-content:space-between;margin-top:8px;font-size:11px;color:#667085}
-.ckc .pr{margin-top:14px;display:flex;justify-content:space-between;font-size:12.5px;color:#344054}
+.ckc .row .ln{flex:1;height:1px;background:var(--ds-border-bold)}
+.ckc .row .ck-tile.on{color:var(--ds-text-inverse)}.ckc .row .ck-tile.on .fill{opacity:1}
+.ckc .lbls{display:flex;justify-content:space-between;margin-top:8px;font-size:11px;color:var(--ds-text-subtlest)}
+.ckc .pr{margin-top:14px;display:flex;justify-content:space-between;font-size:12.5px;color:var(--nido-text-emphasis)}
 .ckc .ck-bar{height:6px;margin-top:8px}.ckc .ck-bar i{width:100%}
 .d .f1{left:1236px;top:452px}
 .d .f2{left:112px;top:628px}

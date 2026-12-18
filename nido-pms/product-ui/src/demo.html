@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nido PMS — demo interactiva</title>
+<meta name="claude:search" content="Demo interactiva de Nido PMS para la portada de la landing: ventana de la app con Registros SIRE y TRA, Folio y Check-in, con pestañas, menú y botones que funcionan. Pantallas reconstruidas de la app real con datos de ejemplo.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/*NIDO_UI_CSS*/
+html,body{margin:0;background:transparent;overflow:hidden}
+body{font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.stage{position:absolute;left:0;top:0;transform-origin:0 0}
+.pos{position:absolute}
+/* clickable affordances inside the app window */
+.nx [data-go],.nx .tab,.nx .rg-cb,.nx .fo-fact,.nx .fo-mail,.nx .ck-go,.nx .ck-back,.nx .rg-exp{cursor:pointer}
+.nx .ri[data-go]:hover{background:var(--ds-background-neutral);color:var(--ds-text)}
+.nx .ri.on[data-go]:hover{background:var(--ds-background-selected);color:var(--ds-text-brand)}
+.nx .tip{position:absolute;left:52px;top:50%;transform:translate(0,-50%);background:var(--ds-text);color:var(--ds-text-inverse);font:500 12px/1 Inter,sans-serif;padding:7px 9px;border-radius:7px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s;z-index:5}
+.nx .ri{position:relative}.nx .ri:hover .tip{opacity:1}
+.nx .rg-tabs span{transition:background .2s,color .2s}
+.nx .rg-tabs span:not(.on):hover{color:var(--ds-text)}
+.nx .nx-btn{transition:box-shadow .15s,background .15s,transform .1s}
+.nx .nx-btn:not(.pri):hover{box-shadow:inset 0 0 0 1px var(--ds-border-bold)}
+.nx .nx-btn.pri:hover{background:var(--ds-background-brand-bold-hovered)}
+.nx .nx-btn:active{transform:scale(.97)}
+.nx .nx-btn.done{background:var(--ds-background-success);color:var(--ds-text-success);box-shadow:inset 0 0 0 1px var(--ds-border-success)}
+.nx .rg-cb{position:relative;transition:background .15s,box-shadow .15s}
+.nx .rg-cb.on{background:var(--ds-background-brand-bold);box-shadow:none}
+.nx .rg-cb.on::after{content:"";position:absolute;left:5px;top:2px;width:4px;height:8px;border:solid var(--ds-surface);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.nx .rg-tr.sel{background:var(--ds-background-selected-subtle)}
+.nx .rg-tr{transition:background .4s}
+.nx .rg-tr.fresh{animation:fresh 1.6s ease}
+@keyframes fresh{from{background:var(--ds-background-selected)}to{background:transparent}}
+.nx .rg-empty{padding:28px 0;text-align:center;color:var(--ds-text-subtlest);font-size:13px}
+.nx .rg-st .nx-chip{position:static}
+.nx .screen{position:absolute;inset:0;transition:opacity .25s ease,transform .3s ease}
+.nx .screen.off{opacity:0;transform:translateX(14px);pointer-events:none}
+.nx .lck{position:absolute;inset:0;transition:opacity .25s ease;z-index:3}
+.nx .lck.off{opacity:0;pointer-events:none}
+.nx .ck-back{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--nido-text-emphasis);margin:-14px 0 18px}
+.nx .ck-back svg.i{width:15px;height:15px}
+.nx .ck-back:hover{color:var(--ds-text)}
+.nx .ck-step{color:var(--nido-step);font-weight:600}
+.nx .ck-tile .fill,.nx .ck-tile .ok,.nx .ck-st .lb small,.nx .ck-bar i{transition:all .35s ease}
+.nx .inbox{position:absolute;right:calc(var(--cut,0px) + 18px);top:64px;display:flex;flex-direction:column;gap:10px;align-items:flex-end;z-index:6;pointer-events:none}
+.nx .inbox .nx-toast{animation:tin .3s ease both}
+.nx .inbox .nx-toast.out{animation:tout .3s ease both}
+@keyframes tin{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+@keyframes tout{to{opacity:0;transform:translateY(-8px)}}
+/* floating pieces from the hero design, clickable */
+.float{cursor:pointer;border:0;padding:0;background:none;text-align:left;font:inherit;color:inherit;transition:transform .2s ease}
+.float:hover{transform:translateY(-2px)}
+.nx [tabindex]:focus-visible,.nx button:focus-visible{outline:2px solid var(--ds-border-focused);outline-offset:2px}
+.nx .rg-cb:focus-visible{outline-offset:3px;border-radius:var(--ds-radius-xsmall)}
+.float:focus-visible{outline:2px solid var(--nido-step);outline-offset:4px;border-radius:16px}
+.ckc{display:block;width:356px;padding:18px 18px 16px;border-radius:18px;background:var(--ds-surface);box-shadow:0 0 0 1px rgba(16,24,40,.06),0 1px 2px rgba(16,24,40,.04),0 16px 32px -12px rgba(16,24,40,.16),0 40px 80px -32px rgba(28,34,96,.24)}
+.ckc .hd{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.ckc .hd b{display:block;font:700 17px/1.2 "Inter Display",Inter,sans-serif;letter-spacing:-.02em}
+.ckc .hd small{display:block;color:var(--ds-text-subtle);font-size:12.5px;margin-top:3px}
+.ckc .row{display:flex;align-items:center;margin-top:18px}
+.ckc .row .ck-tile{width:36px;height:36px;border-radius:10px}
+.ckc .row .ck-tile svg.i{width:16px;height:16px}
+.ckc .row .ln{flex:1;height:1px;background:var(--ds-border-bold)}
+.ckc .pr{margin-top:14px;display:flex;justify-content:space-between;font-size:12.5px;color:var(--nido-text-emphasis)}
+.ckc .ck-bar{height:6px;margin-top:8px}
+.ckc .open{display:none}
+.float:hover .ckc .open,.float:focus-visible .ckc .open{display:inline}
+.ckc .open{font-size:12px;font-weight:600;color:var(--ds-text-brand);margin-left:6px}
+.ntf{display:block;position:relative}.ntf .nx-toast{position:relative}
+.ntf .go{position:absolute;right:14px;bottom:10px;font-size:11px;font-weight:600;color:var(--ds-text-brand);opacity:0;transition:opacity .2s}
+.float:hover .ntf .go,.float:focus-visible .ntf .go{opacity:1}
+.float:hover .ntf time,.float:focus-visible .ntf time{opacity:0}
+/* desktop:the window bleeds off the right edge, so screens lay out inside the visible part */
+.nx-win.tight .nx-main{right:var(--cut)}
+.nx-win.tight .nx-top{right:var(--cut)}
+.nx-win.tight .lck{right:var(--cut)}
+.nx-win.tight .rg-tr{grid-template-columns:36px 196px 1fr 232px}
+.nx-win.tight .rg-tr>span:nth-child(3) small{white-space:normal}
+.nx-win.tight .rg-head{flex-wrap:wrap;gap:12px}
+.nx-win.tight .ck{grid-template-columns:270px 1fr}
+.nx-win.tight .ck-in{left:40px;right:36px}
+.nx-win.tight .ck-foot{padding:0 36px}
+.nx-win.tight .ck-doc{grid-template-columns:1fr auto}.nx-win.tight .ck-doc .v{display:none}
+/* hint + mobile view pills (outside the scaled stage) */
+.hint{position:absolute;display:flex;align-items:center;gap:8px;font:500 12.5px/1 Inter,sans-serif;color:var(--ds-text-subtle);white-space:nowrap}
+.hint i{width:7px;height:7px;border-radius:50%;background:var(--nido-step);box-shadow:0 0 0 4px rgba(91,135,241,.18);animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 7px rgba(91,135,241,.06)}}
+.pills{position:absolute;left:0;right:0;display:none;justify-content:center;gap:6px}
+.pills button{height:36px;padding:0 14px;border-radius:999px;border:0;background:var(--ds-background-neutral);color:var(--nido-text-emphasis);font:500 13px Inter,sans-serif;cursor:pointer;transition:background .2s,color .2s}
+.pills button.on{background:var(--ds-background-neutral-bold);color:var(--ds-text-inverse)}
+.m .pills{display:flex}.m .hint{display:none}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+/*NIDO_UI_JS*/
+</script>
+<script>
+{
+  const U = NidoUI, I = U.I, root = document.getElementById('root');
+  const ROWS0 = [
+    { id: 'r1', res: '1022', type: 'SIRE · entrada', date: '03/12/2026', g: 'Isabella Rossi', sys: 'SIRE', code: '—', ok: 'Aceptado por Migración Colombia', st: 'ok', isa: 1 },
+    { id: 'r2', res: '1022', type: 'Tarjeta de registro (TRA)', date: '03/12/2026', g: 'Isabella Rossi', sys: 'TRA', code: '70403', ok: 'Aceptado por MinCIT', st: 'ok', isa: 1 },
+    { id: 'r3', res: '1001', type: 'SIRE · entrada', date: '02/12/2026', g: 'James Carter', sys: 'SIRE', code: '—', ok: 'Aceptado por Migración Colombia', st: 'ok' },
+    { id: 'r4', res: '1003', type: 'SIRE · entrada', date: '02/12/2026', g: 'Sophie Martin', sys: 'SIRE', code: '—', ok: 'Aceptado por Migración Colombia', st: 'ok' },
+    { id: 'r5', res: '1000', type: 'Tarjeta de registro (TRA)', date: '03/12/2026', g: 'Andrés Gutiérrez Mora', sys: 'TRA', code: '70401', ok: 'Aceptado por MinCIT', st: 'ok' },
+    { id: 'r6', res: '1005', type: 'SIRE · entrada', date: '02/12/2026', g: 'Lucas Fernández', sys: 'SIRE', code: '—', ok: 'Aceptado por Migración Colombia', st: 'ok' },
+    { id: 'r7', res: '1001', type: 'Tarjeta de registro (TRA)', date: '03/12/2026', g: 'James Carter', sys: 'TRA', code: '70402', ok: 'Aceptado por MinCIT', st: 'ok' },
+  ];
+  const S = { view: 'registros', tab: 'ok', rows: ROWS0.map(r => ({ ...r })), sel: new Set(), step: 5, ckDone: true, invoiced: true, timers: [] };
+  let mode = '', R = {}, center = false;
+  addEventListener('message', e => { if (e.data && typeof e.data.nidoHeroC === 'boolean' && e.data.nidoHeroC !== center) { center = e.data.nidoHeroC; if (R.win) layout(); } });
+  const STEPS = ['Huéspedes', 'Registro y firma', 'Habitación', 'Pago', 'Confirmar'];
+
+  function build() {
+    mode = innerWidth < 640 ? 'm' : 'd';
+    document.body.className = mode;
+    const W = mode === 'm' ? 720 : 1200, H = mode === 'm' ? 900 : 760;
+    const tiles = ['users', 'doc', 'bed', 'wallet', 'key'].map(t => `<span class="ck-tile"><span class="fill"></span>${I(t)}<span class="ok">${I('check')}</span></span>`).join('<span class="ln"></span>');
+    root.innerHTML = `<div class="hint"><i></i>Vista interactiva · prueba el menú, las pestañas y las tarjetas</div>
+      <div class="stage nx" id="stage">
+        <div class="nx-win${mode === 'm' ? ' nar' : ''} pos" id="win" style="width:${W}px;height:${H}px">
+          ${U.shell(`<div class="screen" id="Srg">${U.registros()}</div><div class="screen off" id="Sfo">${U.folio()}</div>`, 'idcard')}
+          <div class="lck off" id="Lck">${U.checkin()}</div>
+          <div class="inbox" id="inbox"></div>
+        </div>
+        <button class="float pos" id="fInv" aria-label="Abrir el folio de Isabella Rossi"><span class="ntf">${U.toast('inv', 'Factura electrónica emitida', 'DIAN · desde el folio · $ 609.000')}<span class="go">Ver folio →</span></span></button>
+        <button class="float pos" id="fCk" aria-label="Abrir el check-in de Isabella Rossi"><span class="ckc"><span class="hd"><span><b>Check-in<span class="open">Abrir →</span></b><small>Isabella Rossi · 1022 · Hab. 201</small></span><span class="nx-chip g" id="ckChip">Completado</span></span>
+          <span class="row">${tiles}</span><span class="pr"><span>Progreso</span><span class="num" id="ckPct2">100%</span></span><span class="ck-bar"><i id="ckBar2"></i></span></span></button>
+      </div>
+      <div class="pills" id="pills"><button data-v="registros">Registros</button><button data-v="folio">Folio</button><button data-v="checkin">Check-in</button></div>`;
+    const $ = s => root.querySelector(s), $$ = s => [...root.querySelectorAll(s)];
+    R = { stage: $('#stage'), win: $('#win'), Srg: $('#Srg'), Sfo: $('#Sfo'), Lck: $('#Lck'), shell: $('.nx-shell'), inbox: $('#inbox'), fInv: $('#fInv'), fCk: $('#fCk'), hint: $('.hint'), pills: $('#pills') };
+    // rail: only screens this demo has are clickable
+    const RAIL = { idcard: 'Registros', cash: 'Folio' };
+    $$('.nx-rail .ri').forEach(r => { const v = RAIL[r.dataset.ri]; if (v) { r.dataset.go = v === 'Registros' ? 'registros' : 'folio'; r.insertAdjacentHTML('beforeend', `<span class="tip">${v}</span>`); r.setAttribute('role', 'button'); r.setAttribute('tabindex', '0'); r.setAttribute('aria-label', v); } });
+    // wizard: back link to the app, real pattern from Configuración
+    $('.ck-side').insertAdjacentHTML('afterbegin', `<span class="ck-back" role="button" tabindex="0"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg>Volver a operación</span>`);
+    $('.ck-in h4').innerHTML = '<span class="ck-step"></span>';
+    // registros: tabs + export buttons become controls
+    const tabs = $$('.rg-tabs span'); const keys = ['pending', 'sending', 'ok', 'discarded', 'all'];
+    const tl = $('.rg-tabs'); tl.setAttribute('role', 'tablist'); tl.setAttribute('aria-label', 'Estado de los registros');
+    $('.rg-table').id = 'rgPanel'; $('.rg-table').setAttribute('role', 'tabpanel');
+    tabs.forEach((t, i) => { t.classList.add('tab'); t.dataset.tab = keys[i]; t.id = 'rgTab-' + keys[i]; t.setAttribute('role', 'tab'); t.setAttribute('aria-controls', 'rgPanel'); });
+    // ADS tabs pattern: arrow keys, Home and End move between tabs and select them
+    tl.addEventListener('keydown', e => {
+      const list = $$('.rg-tabs .tab'), k = list.indexOf(document.activeElement); if (k < 0) return;
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); return list[k].click(); }
+      const to = { ArrowRight: k + 1, ArrowLeft: k - 1, Home: 0, End: list.length - 1 }[e.key]; if (to === undefined) return;
+      e.preventDefault(); const t = list[(to + list.length) % list.length]; t.click(); t.focus();
+    });
+    // ADS checkbox pattern: focusable, Space toggles
+    root.addEventListener('keydown', e => { const cb = e.target.closest && e.target.closest('.rg-cb[role=checkbox]'); if (cb && e.key === ' ') { e.preventDefault(); cb.click(); } });
+    $$('.rg-head .nx-btn').forEach((b, i) => { b.classList.add('rg-exp'); b.dataset.exp = i ? 'TRA' : 'SIRE'; });
+    const hcb = $('.rg-table .rg-tr.h .rg-cb'); hcb.dataset.all = '1'; hcb.setAttribute('role', 'checkbox'); hcb.setAttribute('tabindex', '0'); hcb.setAttribute('aria-label', 'Seleccionar todos los registros visibles');
+    // folio: invoice + email
+    const fb = $$('.fo-acts .nx-btn'); fb[4] && fb[4].classList.add('fo-mail');
+    layout(); render();
+    root.querySelectorAll('[role=button]').forEach(el => el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); } }));
+  }
+
+  // composition positions, in app pixels (the stage is scaled to fit the frame)
+  function layout() {
+    const fw = innerWidth;
+    if (mode === 'd' && center) { // tablet: centered composition, window in the middle, cards overlapping each side
+      const s = Math.min(.75, (fw - 4) / 1376), off = Math.max(0, (fw - 1376 * s) / 2);
+      place(R.win, 88, 40); place(R.fInv, 1056, 248); place(R.fCk, 0, 582);
+      R.stage.style.left = off + 'px'; R.stage.style.transform = `scale(${s})`;
+      R.win.classList.remove('tight'); R.win.style.setProperty('--cut', '0px');
+      R.hint.style.left = fw / 2 + 'px'; R.hint.style.transform = 'translateX(-50%)'; R.hint.style.top = '0px';
+      post(Math.round(870 * s));
+    } else if (mode === 'd') {
+      const s = Math.min(.75, fw / 990);
+      R.stage.style.left = '0px'; R.hint.style.transform = '';
+      place(R.win, 152, 40); place(R.fInv, 12, 248); place(R.fCk, 64, 582);
+      R.stage.style.transform = `scale(${s})`;
+      const cut = Math.max(0, Math.round(1200 - (fw / s - 152)));
+      R.win.classList.toggle('tight', cut > 40); R.win.style.setProperty('--cut', cut + 'px');
+      R.hint.style.left = 152 * s + 'px'; R.hint.style.top = '0px';
+      post(Math.round(870 * s));
+    } else {
+      const s = (fw - 2) / 744;
+      R.stage.style.left = '0px';
+      place(R.win, 0, 54); place(R.fInv, 398, 0); place(R.fCk, 14, 790);
+      R.fCk.style.transformOrigin = '0 0';
+      R.stage.style.transform = `scale(${s})`;
+      const h = Math.round(980 * s);
+      R.pills.style.top = (h + 14) + 'px';
+      post(h + 62);
+    }
+  }
+  const place = (el, x, y) => { el.style.left = x + 'px'; el.style.top = y + 'px'; };
+  const post = h => { document.body.style.height = h + 'px'; try { parent.postMessage({ nidoDemoH: h }, '*'); } catch (e) {} };
+
+  // ---------- rendering ----------
+  const CHIP = { pending: ['a', 'Por enviar'], sending: ['b', 'Enviando…'], discarded: ['a', 'Descartado'] };
+  function rowHTML(r) {
+    const [k, lbl] = r.st === 'ok' ? ['g', r.ok] : CHIP[r.st];
+    const msg = r.st === 'ok' ? `Enviado a ${r.sys} por Nido. Código: ${r.code}` : r.st === 'sending' ? `Enviando a ${r.sys}…` : 'Pendiente de envío';
+    return `<div class="rg-tr${S.sel.has(r.id) ? ' sel' : ''}${r.fresh ? ' fresh' : ''}" data-row="${r.id}"><span class="rg-cb${S.sel.has(r.id) ? ' on' : ''}" role="checkbox" tabindex="0" aria-label="Seleccionar reserva ${r.res} de ${r.g}" aria-checked="${S.sel.has(r.id)}" data-id="${r.id}"></span>
+      <span><span class="a">${r.res}</span><small>${r.type} · ${r.date}</small></span>
+      <span><span class="a">${r.g}</span><small class="rg-msg">${msg}</small></span>
+      <span class="rg-st"><span class="nx-chip ${k}">${lbl}</span></span></div>`;
+  }
+  function render() {
+    const vis = S.rows.filter(r => r.show !== false);
+    const cnt = k => vis.filter(r => r.st === k).length;
+    const n = { pending: cnt('pending'), sending: cnt('sending'), ok: cnt('ok'), discarded: cnt('discarded'), all: vis.length };
+    root.querySelectorAll('.rg-tabs .tab').forEach(t => {
+      const k = t.dataset.tab, label = t.textContent.split('·')[0].trim();
+      t.innerHTML = `${label}&nbsp;·&nbsp;${n[k]}`; t.classList.toggle('on', k === S.tab);
+      t.setAttribute('aria-selected', k === S.tab); t.tabIndex = k === S.tab ? 0 : -1;
+    });
+    root.querySelector('.rg-n1').textContent = n.ok;
+    const list = S.tab === 'all' ? vis : vis.filter(r => r.st === S.tab);
+    root.querySelector('.rg-body').innerHTML = list.length ? list.map(rowHTML).join('') : `<div class="rg-empty">No hay registros ${S.tab === 'pending' ? 'por enviar' : S.tab === 'sending' ? 'enviándose' : 'en esta vista'}.</div>`;
+    const allCb = root.querySelector('[data-all]'); const allOn = list.length && list.every(r => S.sel.has(r.id));
+    allCb.classList.toggle('on', !!allOn);
+    const someOn = list.some(r => S.sel.has(r.id)); allCb.setAttribute('aria-checked', allOn ? 'true' : someOn ? 'mixed' : 'false');
+    root.querySelector('#rgPanel').setAttribute('aria-labelledby', 'rgTab-' + S.tab);
+    // screens
+    R.Srg.classList.toggle('off', S.view !== 'registros'); R.Sfo.classList.toggle('off', S.view !== 'folio');
+    R.Lck.classList.toggle('off', S.view !== 'checkin'); R.shell.style.visibility = S.view === 'checkin' ? 'hidden' : '';
+    root.querySelectorAll('.nx-rail .ri').forEach(r => r.classList.toggle('on', r.dataset.ri === (S.view === 'folio' ? 'cash' : 'idcard')));
+    R.pills.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === S.view));
+    // folio invoice button
+    renderCheckin();
+  }
+  function renderCheckin() {
+    const done = S.ckDone, st = done ? 5 : S.step, pct = done ? 100 : st * 20;
+    root.querySelectorAll('.ck-st').forEach((el, i) => {
+      const fin = done || i < st, cur = !done && i === st;
+      el.querySelector('.fill').style.opacity = cur || (done && i === 4) ? 1 : 0;
+      el.querySelector('.ck-tile').style.color = cur || (done && i === 4) ? '#fff' : '';
+      const ok = el.querySelector('.ok'); ok.style.opacity = fin ? 1 : 0; ok.style.transform = fin ? 'none' : 'scale(.4)';
+      const sm = el.querySelector('small'); sm.style.opacity = fin ? 1 : 0; sm.style.height = fin ? '16px' : '0px';
+    });
+    root.querySelector('.ck-pct').textContent = pct + '%'; root.querySelector('.ck-bar i').style.width = pct + '%';
+    root.querySelector('.ck-step').textContent = done ? 'Check-in completado' : `Paso ${st + 1} de 5 · ${STEPS[st]}`;
+    root.querySelectorAll('.ck-row .ck-mark svg').forEach(s => s.style.opacity = 1);
+    root.querySelectorAll('.ck-row .ck-mark i').forEach(s => s.style.opacity = 0);
+    const go = root.querySelector('.ck-go'); go.textContent = done ? 'Ver registros' : st === 4 ? 'Confirmar check-in' : 'Continuar';
+    // floating card mirrors the same state
+    root.querySelectorAll('#fCk .ck-tile').forEach((t, i) => {
+      const fin = done || i < st, cur = !done && i === st;
+      t.querySelector('.fill').style.opacity = cur || (done && i === 4) ? 1 : 0; t.style.color = cur || (done && i === 4) ? '#fff' : '';
+      const ok = t.querySelector('.ok'); ok.style.opacity = fin ? 1 : 0; ok.style.transform = fin ? 'none' : 'scale(.4)';
+    });
+    const chip = root.querySelector('#ckChip'); chip.textContent = done ? 'Completado' : 'En curso'; chip.className = 'nx-chip ' + (done ? 'g' : 'b');
+    root.querySelector('#ckPct2').textContent = pct + '%'; root.querySelector('#ckBar2').style.width = pct + '%';
+  }
+
+  function toast(kind, title, sub) {
+    const d = document.createElement('div'); d.innerHTML = U.toast(kind, title, sub); const t = d.firstChild;
+    R.inbox.prepend(t); while (R.inbox.children.length > 2) R.inbox.lastChild.remove();
+    setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 320); }, 2800);
+  }
+  const later = (fn, ms) => S.timers.push(setTimeout(fn, ms));
+  function go(v) { S.view = v; render(); }
+
+  // ---------- actions ----------
+  function openCheckin() {
+    S.timers.forEach(clearTimeout); S.timers = [];
+    if (S.ckDone) { // start this reservation's check-in again: its SIRE/TRA records are created when it is confirmed
+      S.ckDone = false; S.step = 0;
+      S.rows.forEach(r => { if (r.isa) { r.show = false; r.st = 'pending'; } S.sel.delete(r.id); });
+    }
+    go('checkin');
+  }
+  function next() {
+    if (S.ckDone) { S.tab = 'all'; go('registros'); return; }
+    if (S.step < 4) { S.step++; renderCheckin(); return; }
+    S.ckDone = true; renderCheckin(); toast('ok', 'Check-in completado', 'Isabella Rossi · Hab. 201');
+    later(() => { // Nido creates and sends the SIRE and TRA records on its own (Automatic mode)
+      S.tab = 'all'; S.rows.forEach(r => { if (r.isa) { r.show = true; r.st = 'pending'; r.fresh = 1; } });
+      S.rows.sort((a, b) => (b.isa || 0) - (a.isa || 0)); go('registros');
+      later(() => { S.rows.forEach(r => { if (r.isa) { r.st = 'sending'; r.fresh = 0; } }); render(); }, 900);
+      later(() => { S.rows.forEach(r => { if (r.isa) r.st = 'ok'; }); render(); toast('send', 'SIRE y TRA radicados', 'Migración Colombia y MinCIT · 1022'); }, 2100);
+    }, 900);
+  }
+
+  root.addEventListener('click', e => {
+    const t = e.target;
+    const goEl = t.closest('[data-go]'); if (goEl) return go(goEl.dataset.go);
+    const tab = t.closest('.tab'); if (tab) { S.tab = tab.dataset.tab; return render(); }
+    const cb = t.closest('.rg-cb');
+    if (cb) {
+      const vis = S.rows.filter(r => r.show !== false && (S.tab === 'all' || r.st === S.tab));
+      if (cb.dataset.all) { const all = vis.every(r => S.sel.has(r.id)); vis.forEach(r => all ? S.sel.delete(r.id) : S.sel.add(r.id)); }
+      else { const id = cb.dataset.id; S.sel.has(id) ? S.sel.delete(id) : S.sel.add(id); }
+      return render();
+    }
+    const ex = t.closest('.rg-exp'); if (ex) return toast('doc', `Borrador ${ex.dataset.exp} exportado`, S.sel.size ? `${S.sel.size} registro${S.sel.size > 1 ? 's' : ''} seleccionado${S.sel.size > 1 ? 's' : ''}` : 'Registros del 03/12/2026');
+    if (t.closest('.fo-fact')) { const b = t.closest('.fo-fact'); b.classList.add('done'); setTimeout(() => b.classList.remove('done'), 1400); R.fInv.animate([{ transform: 'translateY(-6px)' }, { transform: 'none' }], { duration: 400, easing: 'ease-out' }); return toast('inv', 'Factura electrónica emitida', 'DIAN · desde el folio · $ 609.000'); }
+    if (t.closest('.fo-mail')) return toast('send', 'Folio enviado por correo', 'i****i@example.com');
+    if (t.closest('.ck-go')) return next();
+    if (t.closest('.ck-back')) return go('registros');
+    if (t.closest('#fCk')) return openCheckin();
+    if (t.closest('#fInv')) return go('folio');
+    const pill = t.closest('.pills button'); if (pill) return pill.dataset.v === 'checkin' ? openCheckin() : go(pill.dataset.v);
+  });
+  let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { const m = innerWidth < 640 ? 'm' : 'd'; if (m !== mode) build(); else layout(); }, 100); });
+  addEventListener('scroll', () => { if (scrollX || scrollY) scrollTo(0, 0); });
+  document.addEventListener('scroll', e => { const el = e.target; if (el !== document && (el.scrollTop || el.scrollLeft)) { el.scrollTop = 0; el.scrollLeft = 0; } }, true);
+  build();
+  document.fonts && document.fonts.ready.then(layout);
+}
+</script>
+</body>
+</html>
